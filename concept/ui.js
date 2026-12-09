@@ -1,0 +1,10 @@
+import {icon} from './icons.js';import {esc,stages,stageClass,initials} from './model.js';
+export const btn=(text,action,ico='',cls='secondary',extra='')=>`<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${ico?icon(ico):''}<span>${text}</span></button>`;
+export const ibtn=(label,action,ico,extra='')=>`<button type="button" class="icon-btn" aria-label="${label}" title="${label}" data-action="${action}" ${extra}>${icon(ico)}</button>`;
+export const field=(label,control,hint='')=>`<label class="field"><span>${label}</span>${control}${hint?`<small>${hint}</small>`:''}</label>`;
+export const input=(name,value='',type='text',extra='')=>`<input name="${name}" value="${esc(value)}" type="${type}" ${extra}>`;
+export const select=(name,values,current,extra='')=>`<select name="${name}" ${extra}>${values.map(v=>{const [value,label]=Array.isArray(v)?v:[v,v];return `<option value="${esc(value)}" ${String(current)===String(value)?'selected':''}>${esc(label)}</option>`}).join('')}</select>`;
+export const badge=stage=>`<span class="badge ${stageClass[stage]||'neutral'}">${esc(stages[stage]||stage)}</span>`;
+export const avatar=(name,color='teal')=>`<span class="avatar ${color}">${esc(initials(name))}</span>`;
+export const empty=(title,description,action='new-order',button='Создать заказ')=>`<div class="empty-state">${icon('package')}<h3>${title}</h3><p>${description}</p>${action?btn(button,action,'plus','primary'):''}</div>`;
+export const heading=(title,description='',actions='')=>`<div class="page-heading"><div><h1>${title}</h1>${description?`<p>${description}</p>`:''}</div><div class="row actions">${actions}</div></div>`;
