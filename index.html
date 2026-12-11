@@ -754,6 +754,28 @@ mark{background:#ffe08a;color:inherit;border-radius:4px}mark.cur{background:#ffb
 .dialog{background:#fff}
 .ostats .card{padding:12px 6px 12px 12px}.ostats span{font-size:12.5px}
 @media (max-width:350px){.ostats span{font-size:11px}.ostats .card{padding:11px 4px 11px 9px}.dock .btn{font-size:13.5px;padding:0 10px}}
+
+/* ---------- staff access and language ---------- */
+.ro{pointer-events:none;cursor:default}.ro .dn,.client h1 .ro .ic{display:none}
+.sww{flex:none;width:46px;height:28px;border-radius:999px;background:color-mix(in srgb,#475467 20%,transparent);position:relative;transition:background-color 180ms}
+.sww::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.25);transition:transform 180ms var(--lift)}
+.sww.on{background:var(--app-success-line)}.sww.on::after{transform:translateX(18px)}
+.acc{flex:none;max-width:44%;text-align:right;font:500 13px/1.3 var(--body);color:var(--app-faint)}.acc.on{color:var(--app-success)}.acc.off{color:var(--app-danger-ink)}
+#asbar{display:none}
+#asbar.on{display:flex;position:absolute;left:0;right:0;top:var(--top);height:48px;z-index:12;align-items:center;gap:8px;padding:0 6px 0 16px;background:var(--app-ink);color:#fff;font:500 14px/1.2 var(--body)}
+#asbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#asbar button{flex:none;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 14px var(--body)}
+.app.as .screen{top:calc(var(--top) + 48px)}
+.lseg{display:flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,#475467 10%,transparent)}
+.lseg button{height:34px;min-width:50px;padding:0 12px;border-radius:999px;font:600 13px var(--body);color:var(--app-muted)}
+.lseg button.on{background:#fff;color:var(--app-ink);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.ob-w .lseg{align-self:flex-end;margin:4px 0 0;background:rgba(255,255,255,.5);position:relative;z-index:3}
+.webceh .hd .lseg{align-self:center}
+.hist em{font-style:normal;color:var(--app-muted)}
+.ob-prog[hidden]{display:flex;visibility:hidden}
+.row.set .t{flex:0 1 auto;min-width:0}.row.set .fv{flex:1 1 0;min-width:68px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.set .lseg{margin-left:auto}
+@media(max-width:350px){.btns .btn:not(.ico){padding:0 10px;font-size:14px;min-width:0}.folds .btns{flex-wrap:wrap}.grid3>*{min-width:0}.grid3 .stepper button{width:28px;min-width:0}}
 </style>
 </head>
 <body>
@@ -768,6 +790,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px}mark.cur{background:#ffb
     <li>«Заказы» → «Производство» → «Экран цеха»: мастер принимает заказы на своём компьютере</li>
     <li>«Чаты»: нажмите на имя в переписке — откроются контакты и заказы клиента</li>
     <li>«Настройки» → «Витрина»: загрузите фото работ и показывайте клиентам</li>
+    <li>«Настройки» → «Команда»: откройте сотруднику вход и выберите, что он видит</li>
   </ul>
   <button class="reset" onclick="resetDemo()">Начать заново с регистрации</button>
 </aside>
@@ -778,7 +801,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px}mark.cur{background:#ffb
     <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.2" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M24 4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
   </span></div>
   <div class="app" id="app">
-    <main class="screen" id="screen"></main>
+    <div id="asbar"></div><main class="screen" id="screen"></main>
     <nav class="tabbar" id="tabbar" aria-label="Разделы"></nav>
   </div>
   <div id="sheetwrap"></div>
@@ -817,6 +840,9 @@ const stamp=()=>{const d=new Date();return`${iso(d)}T${pad(d.getHours())}:${pad(
 const dur=m=>m<60?m+' мин':(m%60?(m/60).toFixed(1).replace('.',','):m/60)+' ч';
 
 const P={
+ globe:'<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.300 3.600 8.600s-1.200 6.200-3.600 8.600c-2.400-2.400-3.600-5.300-3.600-8.600s1.200-6.200 3.600-8.600z"/>',
+ out:'<path d="M14 4H6.500A1.500 1.500 0 0 0 5 5.500v13A1.500 1.500 0 0 0 6.500 20H14M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/>',
+ eye:'<path d="M2.800 12S6.200 5.800 12 5.800 21.200 12 21.200 12 17.800 18.200 12 18.200 2.800 12 2.800 12z"/><circle cx="12" cy="12" r="2.800"/>',
  today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/><rect x="7" y="12.8" width="3.6" height="3.2" rx=".7" fill="currentColor" stroke="none"/>',
  settings:'<path d="M10.02 5.18L10.13 2.58L13.87 2.58L13.98 5.18L15.42 5.78L17.33 4.02L19.98 6.67L18.22 8.58L18.82 10.02L21.42 10.13L21.42 13.87L18.82 13.98L18.22 15.42L19.98 17.33L17.33 19.98L15.42 18.22L13.98 18.82L13.87 21.42L10.13 21.42L10.02 18.82L8.58 18.22L6.67 19.98L4.02 17.33L5.78 15.42L5.18 13.98L2.58 13.87L2.58 10.13L5.18 10.02L5.78 8.58L4.02 6.67L6.67 4.02L8.58 5.78z"/><circle cx="12" cy="12" r="3"/>',
@@ -892,7 +918,7 @@ const wages=o=>Object.values(o.jobs||{}).reduce((a,j)=>a+N(j.sum),0);
 // what is earned and not paid yet, for one person or for everybody
 const owed=who=>db.orders.flatMap(o=>JOBS.filter(([k])=>N(o.jobs?.[k]?.sum)&&!o.jobs[k].paid&&jobDone(o,k)&&(!who||jobWho(o,k)===who)).map(([k,n])=>({o,k,n,sum:N(o.jobs[k].sum),who:jobWho(o,k)})));
 function econ(o){const T=orderTotal(o),mat=Math.round(matCost(o)||planCost(o)),w=wages(o);return{T,mat,w,left:T-mat-w}}
-function setSt(o,k,by){if(o.status===k)return;o.status=k;(o.log??=[]).push({k,at:stamp(),by:by||''});if(k==='fin')o.fin=TODAY;else delete o.fin;freeze(o)}
+function setSt(o,k,by=byMe()){if(o.status===k)return;o.status=k;(o.log??=[]).push({k,at:stamp(),by:by||''});if(k==='fin')o.fin=TODAY;else delete o.fin;freeze(o)}
 const OLDST={'Замер':'meas','Расчёт':'calc','Производство':'make','Монтаж':'inst','Готово':'fin'};
 function upgrade(d){
  d.orders.forEach(o=>{if(OLDST[o.status])o.status=OLDST[o.status];o.jobs??={};o.log??=[{k:o.status,at:o.created+'T10:00',by:''}];if(o.status==='fin'&&!o.fin){const p=d.ops.filter(x=>x.order===o.id).map(x=>x.date).sort().pop();o.fin=p||o.created}freeze(o)});
@@ -913,7 +939,7 @@ const SRCC={wa:'var(--c3)',ig:'var(--c5)',tg:'var(--c2)',site:'var(--c1)',call:'
 const CH={wa:{n:'WhatsApp Business',ic:'wa',d:'Переписка, напоминания и накладные'},ig:{n:'Instagram Direct',ic:'ig',d:'Заявки из Direct и комментариев'},tg:{n:'Telegram',ic:'send',d:'Бот цеха принимает заявки'},site:{n:'Ссылка на заявку',ic:'link',d:'Для 2ГИС, шапки профиля и визитки'}};
 const SCAT=['Профиль','Стеклопакеты','ЛДСП и МДФ','Кромка','Ткани','Механизмы','Фурнитура','Расходники'];
 const SCAT_SP={'Профиль':'win','Стеклопакеты':'win','ЛДСП и МДФ':'furn','Кромка':'furn','Ткани':'curt','Механизмы':'curt'};
-const ROLES=['Руководитель','Замерщик','Монтажник','Сборщик в цеху','Швея','Бухгалтер'];
+const ROLES=['Руководитель','Менеджер','Замерщик','Монтажник','Сборщик в цеху','Швея','Бухгалтер'];
 const FSUB={swing:'Шкаф распашной',coupe:'Шкаф-купе',kitchen:'Кухня, нижние модули',tumba:'Тумба'};
 let db;
 const sp=()=>db?.profile?.spheres||Object.keys(SPH);
@@ -960,7 +986,8 @@ const TEAM0=[
   {id:'t4',name:'Тилек Мамбетов',role:'Сборщик в цеху',phone:'+996 555 63 74 85',color:'#2F6BEA'},
   {id:'t5',name:'Гульнара Исаева',role:'Бухгалтер',phone:'+996 709 30 41 52',color:'#0B8C78'},
   {id:'t6',sp:'curt',name:'Нурбек Осмонов',role:'Монтажник',phone:'+996 772 30 41 52',color:'#B4531A'},
-  {id:'t7',sp:'curt',name:'Айжан Токтосунова',role:'Швея',phone:'+996 709 52 63 74',color:'#5D6270'}];
+  {id:'t7',sp:'curt',name:'Айжан Токтосунова',role:'Швея',phone:'+996 709 52 63 74',color:'#5D6270'},
+  {id:'t8',name:'Асель Бекова',role:'Менеджер',phone:'+996 500 61 72 83',color:'#2F6BEA'}];
 const STOCK0=[
   {id:'pvc_frame',sp:'win',name:'Профиль ПВХ, рама 70 мм',cat:'Профиль',unit:'м',qty:186,min:120,cost:310},
   {id:'pvc_sash',sp:'win',name:'Профиль ПВХ, створка',cat:'Профиль',unit:'м',qty:142,min:100,cost:290},
@@ -1145,9 +1172,9 @@ function applyProfile(c){
  else db.show.items=showSamples();
 }
 // no saved workshop yet: open the registration, with the default catalogue behind it
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===9&&d.profile){db=d;if(!d.clients)makeClients();upgrade(d);if(!d.show){d.show={prices:true,items:[]};if(ord('o1038')||ord('o1034')||ord('o1035'))d.show.items=showSamples()}return}}catch(e){}db=base();st.ob=obInit()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===9&&d.profile){db=d;if(!d.clients)makeClients();upgrade(d);if(!d.show){d.show={prices:true,items:[]};if(ord('o1038')||ord('o1034')||ord('o1035'))d.show.items=showSamples()}st.me=sess.get();if(!WEB&&(!alive()||new URLSearchParams(location.search).has('staff')&&boss()))st.ob={...obInit(),keep:true};return}}catch(e){}db=base();st.ob=obInit()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
-function resetDemo(){if(st.ob){obGo('welcome');return}ask('Начать заново?','Заказы, склад и касса в этом браузере удалятся, приложение откроется с регистрации.',[['Удалить и начать заново','danger',()=>{localStorage.removeItem(KEY);db=base();closeSheet(true);Object.assign(st,{stack:[],tab:'today',cm:TODAY.slice(0,7),cday:TODAY,cwho:'all',of:'work',oq:'',sc:'all',sq:'',draft:null,edit:null,ob:obInit()});render(true)}],['Отмена','ghost']])}
+function resetDemo(){if(st.ob&&!st.ob.keep){obGo('welcome');return}ask('Начать заново?','Заказы, склад и касса в этом браузере удалятся, приложение откроется с регистрации.',[['Удалить и начать заново','danger',()=>{localStorage.removeItem(KEY);db=base();closeSheet(true);Object.assign(st,{stack:[],tab:'today',cm:TODAY.slice(0,7),cday:TODAY,cwho:'all',of:'work',oq:'',sc:'all',sq:'',draft:null,edit:null,me:'t1',as:'',ob:obInit()});render(true)}],['Отмена','ghost']])}
 
 /* ================= model ================= */
 const ord=id=>db.orders.find(o=>o.id===id);
@@ -1367,14 +1394,16 @@ function drawCurt(o,mini){
 const draw=(i,mini)=>(i.kind==='furn'?drawFurn:i.kind==='curt'?drawCurt:drawWin)(i,mini);
 
 /* ================= state & routing ================= */
-const st={tab:'today',stack:[],cm:TODAY.slice(0,7),cday:TODAY,cwho:'all',of:'work',oq:'',sv:'left',sc:'all',sq:'',month:TODAY.slice(0,7),draft:null,draftOrig:null,dOrder:null,edit:null,ob:null,open:{},si:0,cq:'',cf:'all',cs:''};
+const st={tab:'today',stack:[],cm:TODAY.slice(0,7),cday:TODAY,cwho:'all',of:'work',oq:'',sv:'left',sc:'all',sq:'',month:TODAY.slice(0,7),draft:null,draftOrig:null,dOrder:null,edit:null,ob:null,open:{},si:0,cq:'',cf:'all',cs:'',me:'t1',as:''};
 const route=()=>st.stack.length?st.stack[st.stack.length-1]:{p:st.tab};
 function go(p,params={}){arm();closeSheet(true);if(p==='order')st.open={month:st.open.month};if(p==='show')st.si=0;if(p==='chat')st.mq=null;st.stack.push({p,...params});render(true)}
 function tab(t){closeSheet(true);if(st.tab===t&&!st.stack.length){$('#screen').scrollTo({top:0,behavior:'smooth'});return}st.tab=t;st.stack=[];render(true)}
 function render(reset){
- const sc=$('#screen'),top=sc.scrollTop,r=route();
+ if(!st.ob&&!alive()){signOut('Доступ закрыт. Обратитесь к руководителю');return}
+ const sc=$('#screen'),top=sc.scrollTop,r=route(),as=!st.ob&&st.as&&mate(st.as),bar=$('#asbar');
+ bar.classList.toggle('on',!!as);$('#app').classList.toggle('as',!!as);bar.innerHTML=as?`<span>${esc(first(as.name))} · ${as.role}</span><button onclick="asBack()">Вернуться</button>`:'';
  if(st.ob){sc.innerHTML=OB[st.ob.step]();$('#app').classList.add('notabs');sc.scrollTop=reset?0:top;return}
- sc.innerHTML=(PAGES[r.p]||PAGES.today)(r);
+ sc.innerHTML=(pageOk(r)?PAGES[r.p]||PAGES.today:PAGES.denied)(r);prune(sc);
  $('#app').classList.toggle('notabs',st.stack.length>0);
  $('#tabbar').innerHTML=tabbar();
  sc.scrollTop=reset?0:top;
@@ -1382,8 +1411,8 @@ function render(reset){
  edDock();
 }
 function tabbar(){
- const unread=db.clients.filter(c=>!c.arch&&unr(c)).length;
- return[['today','Сегодня'],['cal','Календарь'],['orders','Заказы'],['chats','Чаты'],['settings','Настройки']].map(([k,l])=>`<button class="tab ${st.tab===k?'on':''}" onclick="tab('${k}')" aria-label="${l}" ${st.tab===k?'aria-current="page"':''}><i>${I(k,22)}</i><small>${l}</small>${k==='chats'&&unread?`<span class="badge">${unread}</span>`:''}</button>`).join('');
+ const unread=may('chat')?myC().filter(c=>!c.arch&&unr(c)).length:0;
+ return tabs().map(k=>{const l=k==='settings'&&!boss()?'Профиль':TABN[k];return`<button class="tab ${st.tab===k?'on':''}" onclick="tab('${k}')" aria-label="${l}" ${st.tab===k?'aria-current="page"':''}><i>${I(k==='shop'?'factory':k==='settings'&&!boss()?'users':k,22)}</i><small>${l}</small>${k==='chats'&&unread?`<span class="badge">${unread}</span>`:''}</button>`}).join('');
 }
 function toast(s,act){
  const t=$('#toast');t.textContent=s;t.classList.toggle('act',!!act);
@@ -1406,7 +1435,7 @@ function sheet(title,body,foot=''){
  arm();
  const w=$('#sheetwrap');
  w.innerHTML=`<div class="scrim" onclick="dismissSheet()"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="sheet-hd"><h3>${title}</h3><button class="icon-btn" onclick="dismissSheet()" aria-label="Закрыть">${I('x')}</button></div><div class="sheet-body">${body}</div>${foot?`<div class="sheet-foot">${foot}</div>`:''}</div>`;
- sheetDirty=false;const gen=++sheet.gen;
+ sheetDirty=false;const gen=++sheet.gen;prune(w);
  const b=w.querySelector('.sheet-body'),mark=()=>{sheetDirty=true};b.addEventListener('input',mark);b.addEventListener('change',mark);
  const open=()=>{if(sheet.gen===gen)w.classList.add('open')};requestAnimationFrame(()=>requestAnimationFrame(open));setTimeout(open,80);
 }
@@ -1465,7 +1494,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#dlg').classList
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const nav=(title,right='')=>`<header class="nav"><button class="icon-btn" onclick="back()" aria-label="Назад">${I('back',24,2)}</button><h2>${title}</h2>${right||'<span class="sp"></span>'}</header>`;
 const fld=(label,html)=>`<label class="fld"><span>${label}</span>${html}</label>`;
-const opts=(arr,v)=>arr.map(x=>typeof x==='string'?`<option ${x===v?'selected':''}>${esc(x)}</option>`:`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('');
+const opts=(arr,v)=>arr.map(x=>typeof x==='string'?`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`:`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('');
 const radios=(name,arr,v,onch='')=>`<div class="chips wrap">${arr.map(x=>{const id=typeof x==='string'?x:x.id,l=typeof x==='string'?x:x.name;return`<label class="opt"><input type="radio" name="${name}" value="${esc(id)}" ${id===v?'checked':''} ${onch?`onchange="${onch}"`:''}><span class="chip">${esc(l)}</span></label>`}).join('')}</div>`;
 const radioVal=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
 const waLink=(phone,text)=>`https://wa.me/${String(phone||'').replace(/\D/g,'')}?text=${encodeURIComponent(text)}`;
@@ -1530,21 +1559,22 @@ function evView(id){
   `<div class="btns"><button class="btn ghost" onclick="eventSheet(null,'${e.id}')">Изменить</button>${e.done?'':`<button class="btn" onclick="doneEv('${e.id}')">Выполнено</button>`}</div>`);
 }
 PAGES.today=()=>{
- const d=new Date(),evs=db.events.filter(e=>e.date===TODAY).sort(byTime),tm=iso(addDays(d,1)),tn=db.events.filter(e=>e.date===tm&&!e.done).length;
+ const d=new Date(),evs=myE().filter(e=>e.date===TODAY).sort(byTime),tm=iso(addDays(d,1)),tn=myE().filter(e=>e.date===tm&&!e.done).length;
  let h=`<header class="hd"><div><div class="sub">${DOWF[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</div><h1>Сегодня</h1></div></header>`;
  h+=`<div class="two"><button class="btn" onclick="newOrderSheet()">${I('plus',19,2)}Новый заказ</button><button class="btn ghost" onclick="eventSheet()">${I('cal',19)}Записать</button></div>`;
- h+=`<section class="sec"><div class="card rows">${evs.length?evs.map(evRow).join(''):`<div class="empty"><b>Сегодня выездов нет</b>Запишите замер, монтаж или доставку.</div>`}<button class="row" onclick="calOpen('${tm}')"><span class="grow muted">Завтра</span><span class="fv">${tn?recs(tn):'записей нет'}</span>${I('chev',18)}</button></div></section>`;
- {const L=db.tasks.filter(t=>!t.done&&t.date<=TODAY).sort((a,b)=>a.date.localeCompare(b.date));if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Задачи</h2></div><div class="card rows">${L.map(t=>taskRow(t,1)).join('')}</div></section>`}
- const low=db.stock.filter(s=>s.qty<s.min),debts=db.orders.filter(o=>owes(o)&&orderTotal(o)-paid(o)>0),unread=db.clients.filter(c=>!c.arch&&unr(c)),at=[];
+ h+=`<section class="sec"><div class="card rows">${evs.length?evs.map(evRow).join(''):`<div class="empty"><b>Сегодня выездов нет</b>${may('edit')?'Запишите замер, монтаж или доставку.':'Здесь появятся ваши записи.'}</div>`}<button class="row" onclick="calOpen('${tm}')"><span class="grow muted">Завтра</span><span class="fv">${tn?recs(tn):'записей нет'}</span>${I('chev',18)}</button></div></section>`;
+ {const L=myT().filter(t=>!t.done&&t.date<=TODAY).sort((a,b)=>a.date.localeCompare(b.date));if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Задачи</h2></div><div class="card rows">${L.map(t=>taskRow(t,1)).join('')}</div></section>`}
+ const low=may('stock')?db.stock.filter(s=>s.qty<s.min):[],debts=may('price')&&may('all')?myO().filter(o=>owes(o)&&orderTotal(o)-paid(o)>0):[],unread=may('chat')?myC().filter(c=>!c.arch&&unr(c)):[],at=[];
  const li=(ic,t,v,fn)=>at.push(`<button class="row" onclick="${fn}">${I(ic,20)}<span class="grow t">${t}</span><span class="fv">${v}</span>${I('chev',18)}</button>`);
  if(unread.length)li('chats',unread.length>1?'Клиенты ждут ответа':esc(unread[0].name)+' ждёт ответа',unread.length>1?unread.length:'',unread.length>1?"st.cf='new';tab('chats')":`go('chat',{id:'${unread[0].id}'})`);
  if(debts.length)li('coin','Ждём оплату',som(debts.reduce((s,o)=>s+orderTotal(o)-paid(o),0)),"go('money')");
- {const n=db.orders.filter(late).length,r=db.orders.filter(o=>o.status==='made'&&!jobEv(o,'Монтаж')).length;if(n)li('factory','Просрочено в цеху',n,"st.of='prod';tab('orders')");if(r)li('wrench','Можно записать на монтаж',r,"st.of='prod';tab('orders')")}
+ {const q=may('shop')&&!boss()?myO().filter(o=>o.status==='queue').length:0;if(q)li('factory','Новые заказы в цеху',q,"tab('shop')")}
+ {const n=may('all')?db.orders.filter(late).length:0,r=may('all')?db.orders.filter(o=>o.status==='made'&&!jobEv(o,'Монтаж')).length:0;if(n)li('factory','Просрочено в цеху',n,"st.of='prod';tab('orders')");if(r)li('wrench','Можно записать на монтаж',r,"st.of='prod';tab('orders')")}
  if(low.length)li('box','Заканчивается на складе',low.length,"st.sc='low';st.sv='left';go('stock')");
  if(at.length)h+=`<section class="sec"><div class="sec-h"><h2>Требует внимания</h2></div><div class="card rows">${at.join('')}</div></section>`;
  const m=monthSum(TODAY.slice(0,7)),pm=monthSum(monthKey(1)),pr=m.inc-m.exp,mg=m.inc?Math.max(0,pr/m.inc):0,mx=Math.max(m.inc,m.exp,1),seg=stageSegs(db.orders),act=db.orders.filter(o=>!isFin(o)),T=act.reduce((a,o)=>a+orderTotal(o),0),P=act.reduce((a,o)=>a+Math.min(paid(o),orderTotal(o)),0);
  const hb=(l,v,c)=>`<div class="hbar" style="grid-template-columns:62px 1fr auto"><span class="muted">${l}</span><div class="tr"><i style="width:${v/mx*100}%;background:${c}"></i></div><b>${nf(v)}</b></div>`;
- if(db.ops.length||db.orders.length)h+=`<section class="sec">${fold('month',`${MONN[d.getMonth()]} в цифрах`,`${pr<0?'−':'+'}${kfmt(Math.abs(pr))}`,`
+ if(may('money')&&(db.ops.length||db.orders.length))h+=`<section class="sec">${fold('month',`${MONN[d.getMonth()]} в цифрах`,`${pr<0?'−':'+'}${kfmt(Math.abs(pr))}`,`
   <div class="kpi-row"><div class="card kpi"><small>Прибыль</small><span class="v ${pr<0?'amt-out':''}">${pr<0?'−':'+'}${kfmt(Math.abs(pr))}</span>${delta(pr,pm.inc-pm.exp)||'<small>&nbsp;</small>'}</div>
   <div class="card kpi" style="grid-template-columns:1fr auto;align-items:center;column-gap:8px"><div style="display:grid;gap:4px"><small>Маржа</small><span class="v">${Math.round(mg*100)}<u>%</u></span><small>с дохода</small></div>${ring(mg,54,8,'var(--app-success-line)','','Маржа '+Math.round(mg*100)+'%')}</div></div>
   <div class="card viz" style="margin-top:10px;display:grid;gap:4px">${hb('Пришло',m.inc,'var(--app-success-line)')}${hb('Ушло',m.exp,'var(--f6)')}</div>
@@ -1571,7 +1601,7 @@ function calRow(e,day){
 }
 PAGES.cal=()=>{
  const [y,m]=st.cm.split('-').map(Number),lead=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),who=mate(st.cwho);if(!who)st.cwho='all';
- const evs=db.events.filter(e=>e.date.startsWith(st.cm)&&(st.cwho==='all'||e.who===st.cwho)).sort(byTime),days=Array.from({length:n},(_,i)=>`${st.cm}-${pad(i+1)}`),on=d=>evs.filter(e=>e.date===d);
+ const evs=myE().filter(e=>e.date.startsWith(st.cm)&&(st.cwho==='all'||e.who===st.cwho)).sort(byTime),days=Array.from({length:n},(_,i)=>`${st.cm}-${pad(i+1)}`),on=d=>evs.filter(e=>e.date===d);
  const free=days.filter(d=>d>=TODAY&&!on(d).length),cs=st.cs,hit=d=>cs==='free'?free.includes(d):cs&&on(d).some(e=>e.type===cs);
  let h=`<header class="hd"><h1>Календарь</h1>${st.cday!==TODAY||st.cm!==TODAY.slice(0,7)?`<button class="btn sm ghost" onclick="calOpen(TODAY)">Сегодня</button>`:''}</header>`;
  h+=`<div class="card cal" id="cal"><div class="mhead"><button onclick="shiftCal(-1)" aria-label="Предыдущий месяц">${I('back',20,2)}</button><b>${MONN[m-1]} ${y}</b><button onclick="shiftCal(1)" aria-label="Следующий месяц">${I('chev',20,2)}</button></div><div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span class="wd">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${days.map((d,i)=>{
@@ -1579,10 +1609,10 @@ PAGES.cal=()=>{
   return`<button class="mc ${d<TODAY?'past':''} ${w?'wk':''} ${d===TODAY?'today':''} ${d===st.cday&&!cs?'pick':''} ${cs?hit(d)?'hit h-'+cs:'dim':''}" onclick="calDay('${d}')" aria-pressed="${d===st.cday&&!cs}" aria-label="${i+1} ${MON[m-1]}${list.length?', '+recs(list.length):''}">${i+1}${ty.length?`<span>${ty.map(t=>`<i class="t-${t}"></i>`).join('')}</span>`:''}</button>`}).join('')}</div><div class="mleg">${EVT.map(t=>`<span><i class="t-${t}"></i>${t}</span>`).join('')}</div></div>`;
  h+=`<div class="mstats">${[['Замер','Замеры',evs.filter(e=>e.type==='Замер').length],['Монтаж','Монтажи',evs.filter(e=>e.type==='Монтаж').length],['free','Свободные дни',free.length]].map(([k,l,c])=>`<button class="card ms-${k} ${cs===k?'on':''}" aria-pressed="${cs===k}" onclick="calStat('${k}')"><b>${c}</b><span>${l}</span></button>`).join('')}</div>`;
  const title=cs==='free'?'Свободные дни':cs?{Замер:'Замеры',Монтаж:'Монтажи'}[cs]+' за месяц':dFull(st.cday);
- h+=`<section class="sec" id="calday"><div class="sec-h"><h2>${title}</h2>${db.team.length>1?`<button class="act" onclick="calWho()">${who?esc(first(who.name)):'Вся бригада'}<span class="dn">${I('chev',15,2)}</span></button>`:''}</div>`;
- if(cs==='free')h+=free.length?`<div class="card pad"><div class="fdays">${free.map(d=>{const x=parse(d),w=x.getDay()%6===0;return`<button class="${w?'wk':''}" onclick="calDay('${d}');eventSheet()" aria-label="Записать на ${dFull(d)}"><b>${x.getDate()}</b>${['вс','пн','вт','ср','чт','пт','сб'][x.getDay()]}</button>`}).join('')}</div><p class="note" style="margin:12px 2px 0">Нажмите на день, чтобы записать клиента.</p></div>`:`<div class="card empty"><b>Свободных дней нет</b>${st.cm<TODAY.slice(0,7)?'Этот месяц уже прошёл.':'На каждый день есть записи.'}</div>`;
+ h+=`<section class="sec" id="calday"><div class="sec-h"><h2>${title}</h2>${db.team.length>1&&may('all')?`<button class="act" onclick="calWho()">${who?esc(first(who.name)):'Вся бригада'}<span class="dn">${I('chev',15,2)}</span></button>`:''}</div>`;
+ if(cs==='free')h+=free.length?`<div class="card pad"><div class="fdays">${free.map(d=>{const x=parse(d),w=x.getDay()%6===0;return`<button class="${w?'wk':''}" onclick="calDay('${d}');eventSheet()" aria-label="Записать на ${dFull(d)}"><b>${x.getDate()}</b>${['вс','пн','вт','ср','чт','пт','сб'][x.getDay()]}</button>`}).join('')}</div>${may('edit')?'<p class="note" style="margin:12px 2px 0">Нажмите на день, чтобы записать клиента.</p>':''}</div>`:`<div class="card empty"><b>Свободных дней нет</b>${st.cm<TODAY.slice(0,7)?'Этот месяц уже прошёл.':'На каждый день есть записи.'}</div>`;
  else if(cs){const L=evs.filter(e=>e.type===cs);h+=L.length?`<div class="card rows">${L.map(e=>calRow(e,1)).join('')}</div>`:`<div class="card empty"><b>В этом месяце пусто</b>Выберите день в календаре, чтобы записать.</div>`}
- else{const L=on(st.cday),past=st.cday<TODAY;h+=`<div class="card rows">${L.map(e=>calRow(e)).join('')}${db.tasks.filter(t=>t.date===st.cday&&(st.cwho==='all'||t.who===st.cwho)).map(t=>taskRow(t,1)).join('')}${past?L.length?'':'<div class="empty">В этот день записей не было.</div>':`<div class="row cal-r"><span class="tile t-mute">${I('cal',19)}</span><span class="grow"><span class="s">${L.length?'Остальное время':'Весь день'}</span><span class="t free">Свободно</span></span><button class="softbtn" onclick="eventSheet()">${I('plus',17,2.3)}Записать</button></div>`}</div>`}
+ else{const L=on(st.cday),past=st.cday<TODAY;h+=`<div class="card rows">${L.map(e=>calRow(e)).join('')}${myT().filter(t=>t.date===st.cday&&(st.cwho==='all'||t.who===st.cwho)).map(t=>taskRow(t,1)).join('')}${past?L.length?'':'<div class="empty">В этот день записей не было.</div>':`<div class="row cal-r"><span class="tile t-mute">${I('cal',19)}</span><span class="grow"><span class="s">${L.length?'Остальное время':'Весь день'}</span><span class="t free">Свободно</span></span><button class="softbtn" onclick="eventSheet()">${I('plus',17,2.3)}Записать</button></div>`}</div>`}
  return h+'</section><div class="space"></div>';
 };
 function calDay(d){st.cday=d;st.cs='';render()}
@@ -1595,10 +1625,11 @@ function calWho(){
 }
 function remind(id){
  const e=db.events.find(x=>x.id===id),o=ord(e.order),m=mate(e.who);
- const txt={Замер:`Здравствуйте, ${first(o.name)}! Это ${db.company.name}. Напоминаем о замере ${dLabel(e.date).toLowerCase()} в ${e.time}. Приедет мастер ${first(m?.name)}, телефон ${m?.phone}.`,
-  Монтаж:`Здравствуйте, ${first(o.name)}! ${dLabel(e.date)} в ${e.time} приедет бригада на монтаж по заказу №${o.no}. Бригадир — ${first(m?.name)}, ${m?.phone}.`,
-  Доставка:`Здравствуйте, ${first(o.name)}! Доставка по заказу №${o.no} — ${dLabel(e.date).toLowerCase()} в ${e.time}. Будьте, пожалуйста, на месте.`,
-  Встреча:`Здравствуйте, ${first(o.name)}! Напоминаем о встрече ${dLabel(e.date).toLowerCase()} в ${e.time} по заказу №${o.no}.`}[e.type];
+ const f=tr(first(o.name)),co=db.company.name,w=first(m?.name),dl=dLabel(e.date),when=tr(dl),low=when.toLowerCase();
+ const txt={Замер:say(`Здравствуйте, ${f}! Это ${co}. Напоминаем о замере ${dl.toLowerCase()} в ${e.time}. Приедет мастер ${w}, телефон ${m?.phone}.`,`Саламатсызбы, ${f}! Бул ${tr(co)}. Өлчөө ${low}, саат ${e.time}. Барчу уста: ${w}, телефону ${m?.phone}.`),
+  Монтаж:say(`Здравствуйте, ${f}! ${dl} в ${e.time} приедет бригада на монтаж по заказу №${o.no}. Бригадир — ${w}, ${m?.phone}.`,`Саламатсызбы, ${f}! ${when}, саат ${e.time} №${o.no} заказды орнотууга бригада барат. Бригадир — ${w}, ${m?.phone}.`),
+  Доставка:say(`Здравствуйте, ${f}! Доставка по заказу №${o.no} — ${dl.toLowerCase()} в ${e.time}. Будьте, пожалуйста, на месте.`,`Саламатсызбы, ${f}! №${o.no} заказ ${low}, саат ${e.time} жеткирилет. Ордуңузда болуп туруңузчу.`),
+  Встреча:say(`Здравствуйте, ${f}! Напоминаем о встрече ${dl.toLowerCase()} в ${e.time} по заказу №${o.no}.`,`Саламатсызбы, ${f}! №${o.no} заказ боюнча жолугушуу ${low}, саат ${e.time}.`)}[e.type];
  sendWA(o.id,txt);
 }
 // replies go back to the channel the client wrote from
@@ -1612,8 +1643,8 @@ function sendTo(cid,text,silent,pics,ex){
 
 /* ---------- orders ---------- */
 PAGES.orders=()=>{
- const n=g=>db.orders.filter(o=>sGrp(o.status)===g),act=db.orders.filter(o=>!isFin(o)),sum=act.reduce((a,o)=>a+orderTotal(o),0),q=st.oq.trim();
- let h=`<header class="hd"><div><div class="sub">${sum?`Сейчас в деле на ${som(sum)}`:'Все заказы цеха'}</div><h1>Заказы</h1></div><button class="btn sm" onclick="newOrderSheet()">${I('plus',18,2)}Новый</button></header>`;
+ const O=myO(),n=g=>O.filter(o=>sGrp(o.status)===g),act=O.filter(o=>!isFin(o)),sum=may('price')?act.reduce((a,o)=>a+orderTotal(o),0):0,q=st.oq.trim();
+ let h=`<header class="hd"><div><div class="sub">${sum?`Сейчас в деле на ${som(sum)}`:may('all')?'Все заказы цеха':'Ваши заказы'}</div><h1>Заказы</h1></div><button class="btn sm" onclick="newOrderSheet()">${I('plus',18,2)}Новый</button></header>`;
  h+=`<div class="searchbox">${I('search',20)}<input class="inp" type="search" placeholder="Имя, телефон или номер" value="${esc(st.oq)}" oninput="st.oq=this.value;$('#olist').innerHTML=orderCards()" aria-label="Поиск заказов"></div>`;
  h+=`<div class="mstats ostats">${Object.entries(GRP).map(([k,l])=>`<button class="card og-${k} ${st.of===k?'on':''}" aria-pressed="${st.of===k}" onclick="st.of='${k}';st.oq='';render()"><b>${n(k).length}</b><span>${l}</span></button>`).join('')}</div>`;
  return h+`<div style="padding:0 16px" id="olist">${orderCards()}</div><div class="space"></div>`;
@@ -1632,20 +1663,20 @@ function orderSub(o){
  return esc(itemsLine(o));
 }
 function orderRow(o){
- const T=orderTotal(o),debt=isFin(o)?Math.max(0,T-paid(o)):0,can=sGrp(o.status)==='work'&&o.items.length;
+ const T=may('price')?orderTotal(o):0,debt=T&&isFin(o)?Math.max(0,T-paid(o)):0,can=lead()&&sGrp(o.status)==='work'&&o.items.length;
  return sw(`<button class="row" onclick="go('order',{id:'${o.id}'})"><span class="grow"><span class="t">${esc(o.name)}</span><span class="s">${orderSub(o)}</span></span>${debt?`<span class="num debt">долг ${nf(debt)}</span>`:T?`<span class="num">${nf(T)}</span>`:''}${I('chev',18)}</button>`,
-  can?['В цех','factory',`shopSheet('${o.id}')`,'#7c3aed']:o.phone?['Позвонить','phone',`callTo('${esc(o.phone)}')`,'#2f74e0']:null,['Чат','chats',`go('chat',{id:'${o.cl}'})`,'var(--app-success-line)']);
+  can?['В цех','factory',`shopSheet('${o.id}')`,'#7c3aed']:o.phone?['Позвонить','phone',`callTo('${esc(o.phone)}')`,'#2f74e0']:null,may('chat')?['Чат','chats',`go('chat',{id:'${o.cl}'})`,'var(--app-success-line)']:null);
 }
 // a feed: every stage of the section in order, the line keeps its colour
 function orderCards(){
  const q=st.oq.trim().toLowerCase();
  if(q){
-  const L=db.orders.filter(o=>[o.name,o.phone,o.address,o.no].join(' ').toLowerCase().includes(q));
+  const L=myO().filter(o=>[o.name,o.phone,o.address,o.no].join(' ').toLowerCase().includes(q));
   return L.length?STAT.map(s=>[s,L.filter(o=>o.status===s)]).filter(x=>x[1].length).map(([s,a])=>`<div class="stg"><i style="background:${sCol(s)}"></i>${sName(s)}</div><div class="card rows">${a.map(orderRow).join('')}</div>`).join(''):`<div class="card empty" style="margin-top:14px"><b>Ничего не нашли</b>Попробуйте другое имя или номер.</div>`;
  }
- const g=st.of,L=db.orders.filter(o=>sGrp(o.status)===g);let top='';
- if(g==='prod')top=`<button class="card row glink" onclick="go('shop')"><span class="tile t-violet">${I('factory',19)}</span><span class="grow"><span class="t">Экран цеха</span><span class="s">Мастер видит заказы без цен</span></span>${I('chev',18)}</button>`;
- if(g==='done'){const m=repData(TODAY.slice(0,7));top=`<button class="card row glink" onclick="st.month=TODAY.slice(0,7);go('report')"><span class="tile t-green">${I('report',19)}</span><span class="grow"><span class="t">Отчёт за ${MONN[new Date().getMonth()].toLowerCase()}</span><span class="s">${m.L.length?`Установлено ${m.L.length} · осталось ${kfmt(m.left)}`:'Пока ничего не установлено'}</span></span>${I('chev',18)}</button>`}
+ const g=st.of,L=myO().filter(o=>sGrp(o.status)===g);let top='';
+ if(g==='prod'&&pageOk({p:'shop'}))top=`<button class="card row glink" onclick="go('shop')"><span class="tile t-violet">${I('factory',19)}</span><span class="grow"><span class="t">Экран цеха</span><span class="s">Мастер видит заказы без цен</span></span>${I('chev',18)}</button>`;
+ if(g==='done'&&may('money')){const m=repData(TODAY.slice(0,7));top=`<button class="card row glink" onclick="st.month=TODAY.slice(0,7);go('report')"><span class="tile t-green">${I('report',19)}</span><span class="grow"><span class="t">Отчёт за ${MONN[new Date().getMonth()].toLowerCase()}</span><span class="s">${m.L.length?`Установлено ${m.L.length} · осталось ${kfmt(m.left)}`:'Пока ничего не установлено'}</span></span>${I('chev',18)}</button>`}
  return top+`<div class="feed">${STG.filter(s=>s[2]===g).map(([k,n,,c])=>{const a=L.filter(o=>o.status===k);if(k==='fin')a.sort((x,y)=>y.fin.localeCompare(x.fin));return`<section class="fst ${a.length?'':'none'}" style="--c:${c}"><h3>${n}<span>${a.length||''}</span></h3>${a.length?`<div class="card rows">${a.map(orderRow).join('')}</div>`:''}</section>`}).join('')}</div>`;
 }
 
@@ -1678,7 +1709,7 @@ const STQ={make:'Принять заказ в работу?',made:'Заказ и
 function askStatus(id,s){
  const o=ord(id);if(o.status===s)return;if(s==='queue'){shopSheet(id);return}
  const rest=orderTotal(o)-paid(o);
- yes(SI(s)>SI(o.status)&&STQ[s]||'Изменить этап заказа?',[[`№${o.no} · ${esc(o.name)}`,sName(o.status),sName(s)]],()=>{setSt(o,s);save();render();toast(`Заказ №${o.no}: ${sName(s).toLowerCase()}`,s==='make'&&!matCost(o)&&!WEB?['Списать материал',()=>writeOffSheet(id)]:null)},s==='fin'?`Заказ попадёт в отчёт.${rest>0?` Клиент ещё должен ${som(rest)}.`:''}`:'');
+ yes(SI(s)>SI(o.status)&&STQ[s]||'Изменить этап заказа?',[[`№${o.no} · ${esc(o.name)}`,sName(o.status),sName(s)]],()=>{if(s==='make'&&!WEB&&!boss()&&!jobWho(o,'make'))job(o,'make').who=st.me;setSt(o,s);save();render();toast(`Заказ №${o.no}: ${sName(s).toLowerCase()}`,s==='make'&&!matCost(o)&&!WEB&&okFn('writeOffSheet',[])?['Списать материал',()=>writeOffSheet(id)]:null)},s==='fin'?`Заказ попадёт в отчёт.${rest>0&&may('price')?` Клиент ещё должен ${som(rest)}.`:''}`:'');
 }
 
 /* ---------- to the workshop ---------- */
@@ -1697,8 +1728,8 @@ function cehCard(o){
  return`<article class="card ceh"><header><b>№${o.no}</b><span class="${l?'lowtag':''}">${j.due?`${l?'Просрочен':'Срок'}: ${dLabel(j.due).toLowerCase()}`:'Без срока'}</span></header>${o.items.map(i=>`<button class="ceh-i" onclick="itemView('${o.id}','${i.id}')"><span class="thumb">${draw(i,true)}</span><span class="grow"><b>${esc(i.name)}</b><em>${dimsOf(i)} мм <u>× ${i.qty}</u></em><small>${esc(specOf(i))}</small></span></button>`).join('')}${o.upd?`<p class="ceh-u"><b>Изменено</b>${esc(o.upd.t)}<button onclick="ord('${o.id}').upd=null;save();render()">Понятно</button></p>`:''}${j.note?`<p class="ceh-n">${esc(j.note)}</p>`:''}<footer><span>${w?`${esc(first(w.name))}`:''}</span>${o.status==='queue'?`<button class="btn sm" onclick="askStatus('${o.id}','make')">Принять в работу</button>`:o.status==='make'?`<button class="btn sm wa" onclick="askStatus('${o.id}','made')">${I('check',17,2.2)}Изготовлено</button>`:`<span class="okl">${I('check',17,2.2)}Ждёт установки</span>`}</footer></article>`;
 }
 PAGES.shop=()=>{
- const col=([k,n,,c])=>{const a=db.orders.filter(o=>o.status===k).sort((x,y)=>(x.jobs?.make?.due||'9').localeCompare(y.jobs?.make?.due||'9'));return`<section><div class="stg"><i style="background:${c}"></i>${n}<span>${a.length}</span></div>${a.map(cehCard).join('')||`<div class="card empty" style="padding:18px">${k==='queue'?'Новых заказов нет':k==='make'?'Примите заказ из очереди':'Пока пусто'}</div>`}</section>`};
- return(WEB?`<header class="hd"><div><div class="sub">${esc(db.company.name)}</div><h1>Цех</h1></div></header>`:nav('Экран цеха',`<button class="icon-btn" onclick="webSheet()" aria-label="Открыть на компьютере">${I('desk',22)}</button>`))+`<div class="cehs">${STG.filter(s=>s[2]==='prod').map(col).join('')}</div><div class="space"></div>`;
+ const col=([k,n,,c])=>{const a=myO().filter(o=>o.status===k).sort((x,y)=>(x.jobs?.make?.due||'9').localeCompare(y.jobs?.make?.due||'9'));return`<section><div class="stg"><i style="background:${c}"></i>${n}<span>${a.length}</span></div>${a.map(cehCard).join('')||`<div class="card empty" style="padding:18px">${k==='queue'?'Новых заказов нет':k==='make'?'Примите заказ из очереди':'Пока пусто'}</div>`}</section>`};
+ return(WEB||!st.stack.length?`<header class="hd"><div><div class="sub">${esc(db.company.name)}</div><h1>Цех</h1></div>${WEB?langSeg():''}</header>`:nav('Экран цеха',`<button class="icon-btn" onclick="webSheet()" ${lead()?'':'hidden'} aria-label="Открыть на компьютере">${I('desk',22)}</button>`))+`<div class="cehs">${STG.filter(s=>s[2]==='prod').map(col).join('')}</div><div class="space"></div>`;
 };
 function webSheet(){
  sheet('Цех на компьютере',`<p class="note" style="margin:0 2px">Поставьте компьютер или планшет в цеху. Мастер видит размеры и срок, но не видит цены. Когда он принимает заказ, это сразу видно у вас.</p><a class="btn block" style="margin-top:16px" href="${esc(location.pathname)}?ceh" target="_blank" rel="noopener">${I('desk',20)}Открыть веб-версию</a><p class="note">Прототип: обмен работает между окнами одного браузера. Для разных устройств нужен сервер.</p>`);
@@ -1707,7 +1738,7 @@ function itemView(oid,iid){const i=ord(oid).items.find(x=>x.id===iid);sheet(esc(
 
 /* ---------- who does each stage and what they are paid ---------- */
 function jobRow(o,[k,n,ic,tone,type]){
- const j=o.jobs?.[k]||{},m=mate(jobWho(o,k)),e=jobEv(o,type),done=jobDone(o,k);
+ const j0=o.jobs?.[k]||{},j=lead()||may('money')||jobWho(o,k)===ME().id?j0:{...j0,sum:0},m=mate(jobWho(o,k)),e=jobEv(o,type),done=jobDone(o,k);
  const s=[m?first(m.name):'Не назначен',done?'сделано':k==='make'?(j.due?'срок '+dLabel(j.due).toLowerCase():''):e?`${dLabel(e.date).toLowerCase()}, ${e.time}`:''].filter(Boolean).join(' · ');
  return`<button class="row" onclick="jobSheet('${o.id}','${k}')"><span class="tile ${done?'t-green':'t-'+tone}">${I(done?'check':ic,19)}</span><span class="grow"><span class="t">${n}</span><span class="s">${esc(s)}</span></span>${N(j.sum)?`<span class="num wg">${nf(j.sum)}<small class="${j.paid?'':done?'due':''}">${j.paid?'выплачено':done?'к выплате':'оплата'}</small></span>`:''}${I('chev',18)}</button>`;
 }
@@ -1730,20 +1761,20 @@ function payJobs(list){
 
 PAGES.order=r=>{
  const o=ord(r.id);if(!o)return PAGES.orders();
- const T=orderTotal(o),p=paid(o),mc=matCost(o),E=econ(o),m=mate(o.who),c=cliOf(o),un=unr(c)>0,g=sGrp(o.status),ops=db.ops.filter(x=>x.order===o.id&&x.type==='in').sort((a,b)=>b.date.localeCompare(a.date));
+ const $$=may('price'),T=orderTotal(o),p=paid(o),mc=matCost(o),E=econ(o),m=mate(o.who),c=cliOf(o),un=unr(c)>0,g=sGrp(o.status),ops=db.ops.filter(x=>x.order===o.id&&x.type==='in').sort((a,b)=>b.date.localeCompare(a.date));
  let h=nav(`Заказ №${o.no}`,`<button class="icon-btn" onclick="clientSheet('${o.id}')" aria-label="Изменить клиента">${I('edit')}</button>`);
  const j=o.jobs?.make||{},acc=(o.log||[]).filter(x=>x.k==='make'&&!x.t).pop(),line=o.status==='queue'?'Цех ещё не принял заказ':o.status==='make'&&acc?`Цех принял ${dLabel(acc.at.slice(0,10)).toLowerCase()} в ${acc.at.slice(11,16)}`:o.status==='made'?'Изготовлен, можно везти и ставить':'';
- h+=`<div class="sec" style="margin-top:4px"><div class="card client"><button class="pill st-${o.status}" onclick="stageSheet('${o.id}')" aria-label="Этап: ${sName(o.status)}. Изменить">${sName(o.status)}<span class="dn">${I('chev',14,2.2)}</span></button><h1><button onclick="go('client',{id:'${o.cl}'})" aria-label="Профиль клиента: ${esc(o.name)}">${esc(o.name)}${I('chev',20,2)}</button></h1>${line?`<p class="cline">${line}${j.due&&o.status!=='made'?`, срок ${dLabel(j.due).toLowerCase()}`:''}</p>`:''}<div class="opath" role="img" aria-label="Этап ${SI(o.status)+1} из ${STAT.length}">${Object.keys(GRP).map(x=>`<span class="${x}">${STG.filter(s=>s[2]===x).map(([k,,,c])=>`<i style="${SI(k)<=SI(o.status)?`background:${c}`:''}"></i>`).join('')}</span>`).join('')}</div><div class="btns"><button class="btn wa" onclick="go('chat',{id:'${o.cl}'})">${I(chIcon(c),19)}${un?'Новое сообщение':'Чат'}</button><a class="btn ghost ico" href="${tel(o.phone)}" aria-label="Позвонить">${I('phone',19)}</a><a class="btn ghost ico" href="${mapLink(o.address)}" target="_blank" rel="noopener" aria-label="Маршрут">${I('pin',19)}</a></div></div></div>`;
- h+=`<section class="sec"><div class="card rows">${o.items.length?o.items.map(i=>`<button class="item" onclick="go('pitem',{oid:'${o.id}',iid:'${i.id}'})"><span class="thumb">${draw(i,true)}</span><span class="grow"><span class="t">${esc(i.name)}</span><span class="s">${dimsOf(i)} мм${N(i.qty)>1?` · ${i.qty} шт.`:''}</span></span><span class="num">${nf(price(i).total)}</span></button>`).join('')+`<div class="row sum"><span class="grow">Итого</span><b class="num">${som(T)}</b></div>`:`<div class="empty"><b>Изделий пока нет</b>Добавьте после замера — цена посчитается по прайсу.</div>`}</div>${o.items.length&&g==='work'?`<button class="btn ghost block" style="margin-top:10px" onclick="addAny('${o.id}')">${I('plus',18,2)}Добавить изделие</button>`:''}</section>`;
+ h+=`<div class="sec" style="margin-top:4px"><div class="card client"><button class="pill st-${o.status}" onclick="stageSheet('${o.id}')" aria-label="Этап: ${sName(o.status)}. Изменить">${sName(o.status)}<span class="dn">${I('chev',14,2.2)}</span></button><h1><button onclick="go('client',{id:'${o.cl}'})" aria-label="Профиль клиента: ${esc(o.name)}">${esc(o.name)}${I('chev',20,2)}</button></h1>${line?`<p class="cline">${line}${j.due&&o.status!=='made'?`, срок ${dLabel(j.due).toLowerCase()}`:''}</p>`:''}<div class="opath" role="img" aria-label="Этап ${SI(o.status)+1} из ${STAT.length}">${Object.keys(GRP).map(x=>`<span class="${x}">${STG.filter(s=>s[2]===x).map(([k,,,c])=>`<i style="${SI(k)<=SI(o.status)?`background:${c}`:''}"></i>`).join('')}</span>`).join('')}</div><div class="btns"><button class="btn wa" onclick="go('chat',{id:'${o.cl}'})">${I(chIcon(c),19)}${un?'Новое сообщение':'Чат'}</button><a class="btn ghost ${may('chat')?'ico':''}" href="${tel(o.phone)}" aria-label="Позвонить">${I('phone',19)}${may('chat')?'':'Позвонить'}</a><a class="btn ghost ${may('chat')?'ico':''}" href="${mapLink(o.address)}" target="_blank" rel="noopener" aria-label="Маршрут">${I('pin',19)}${may('chat')?'':'Маршрут'}</a></div></div></div>`;
+ h+=`<section class="sec"><div class="card rows">${o.items.length?o.items.map(i=>`<button class="item" onclick="go('pitem',{oid:'${o.id}',iid:'${i.id}'})"><span class="thumb">${draw(i,true)}</span><span class="grow"><span class="t">${esc(i.name)}</span><span class="s">${dimsOf(i)} мм${N(i.qty)>1?` · ${i.qty} шт.`:''}</span></span>${$$?`<span class="num">${nf(price(i).total)}</span>`:I('chev',18)}</button>`).join('')+($$?`<div class="row sum"><span class="grow">Итого</span><b class="num">${som(T)}</b></div>`:''):`<div class="empty"><b>Изделий пока нет</b>${may('edit')?'Добавьте после замера — цена посчитается по прайсу.':'Они появятся после замера.'}</div>`}</div>${o.items.length&&g==='work'?`<button class="btn ghost block" style="margin-top:10px" onclick="addAny('${o.id}')">${I('plus',18,2)}Добавить изделие</button>`:''}</section>`;
  const due=JOBS.filter(([k])=>N(o.jobs?.[k]?.sum)&&!o.jobs[k].paid&&jobDone(o,k)).reduce((a,[k])=>a+N(o.jobs[k].sum),0),meet=db.events.filter(e=>e.order===o.id&&e.type==='Встреча').sort(byTime);
  const stg=`<div class="rows in">${JOBS.map(x=>jobRow(o,x)).join('')}${meet.map(e=>`<button class="row" onclick="evView('${e.id}')"><span class="tile t-slate">${I('users',19)}</span><span class="grow"><span class="t">Встреча</span><span class="s">${dLabel(e.date)}, ${e.time}</span></span>${I('chev',18)}</button>`).join('')}<button class="row" onclick="whoSheet('${o.id}')"><span class="avatar sm" style="margin:0 2px">${ini(m?.name)}</span><span class="grow"><span class="t">${esc(m?.name||'Не назначен')}</span><span class="s">Ведёт заказ</span></span>${I('chev',18)}</button></div>`;
  const pay=`${T?`<div class="paywrap">${ring(T?p/T:0,84,10,'var(--app-success-line)',`<b style="font-size:16px">${pct(Math.min(p,T),T)}</b><small>оплачено</small>`,'Оплачено '+pct(p,T))}<dl><div><dt>Сумма заказа</dt><dd>${som(T)}</dd></div><div><dt>Оплачено</dt><dd class="amt-in">${som(p)}</dd></div><div><dt>Остаток</dt><dd>${som(Math.max(0,T-p))}</dd></div></dl></div>`:''}${ops.length?`<div class="rows in">${ops.map(x=>`<button class="row" onclick="opSheet('in','${x.id}')"><span class="grow"><span class="t">${esc(x.cat)}</span><span class="s">${dLabel(x.date)}${x.method?' · '+esc(x.method):''}</span></span><span class="num amt-in">+${nf(x.amount)}</span>${I('chev',16)}</button>`).join('')}</div>`:''}<div class="btns" style="margin-top:12px"><button class="btn ghost" onclick="paySheet('${o.id}')">Принять</button>${T>p?`<button class="btn ghost" onclick="payAsk('${o.cl}','${o.id}')">${I('qr',19)}Отправить QR</button>`:''}</div>`;
  const agg={};db.moves.filter(x=>x.order===o.id&&x.type==='out').forEach(x=>{agg[x.sku]=(agg[x.sku]||0)+x.qty});
  const prof=`${T?`<div class="margin"><div class="viz-h"><b>Остаётся ${pct(Math.max(0,E.left),T)}</b><span>${som(E.left)}</span></div>${stack([{n:'Материалы',v:E.mat,c:'var(--f6)'},{n:'Мастерам',v:E.w,c:'#d97706'},{n:'Остаётся',v:Math.max(0,E.left),c:'var(--app-success-line)'}].filter(x=>x.v>0),'Материалы, оплата мастерам и остаток')}${keys([{n:mc?'Материалы':'Материалы по расчёту',v:E.mat,c:'var(--f6)',k:som(E.mat)},{n:'Мастерам',v:E.w,c:'#d97706',k:som(E.w)}])}<p class="note" style="margin:8px 0 0">${mc?'По списанным материалам.':'Материал ещё не списан, расход посчитан по размерам.'} Аренда не вычтена.</p></div>`:''}${mc?`<div class="rows in">${Object.entries(agg).map(([k,q])=>{const s=sku(k);return`<div class="row" style="min-height:44px"><span class="grow t" style="font-weight:500;font-size:14px">${esc(s?.name||k)}</span><span class="fv">${nf(q,1)} ${s?.unit||''}</span></div>`}).join('')}</div>`:''}${o.items.length?`<button class="btn ghost block" onclick="writeOffSheet('${o.id}')">Списать материалы</button>`:'<p class="note">Расчёт появится, когда добавите изделия.</p>'}`;
  const ln=(l,v)=>v?`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
- const about=`<dl class="facts">${ln('Телефон',o.phone)}${ln('Адрес',o.address)}${ln('Заметка',o.notes)}${ln('Откуда',SRC[o.src])}${sp().length>1?ln('Сфера',SPH[o.kind].n):''}</dl><div class="dgroup" style="margin-left:0">История</div><ol class="hist">${(o.log||[]).map(x=>`<li style="--c:${sCol(x.k)}"><b>${x.t?esc(x.t):sName(x.k)}</b><span>${dLabel(x.at.slice(0,10)).toLowerCase()}, ${x.at.slice(11,16)}</span></li>`).join('')}</ol><button class="btn danger block" style="margin-top:14px" onclick="delOrder('${o.id}')">Удалить заказ</button>`;
- h+=`<section class="sec"><div class="card rows folds">${fold('o_stg','Этапы и мастера',due?`<b class="lowtag">к выплате ${nf(due)}</b>`:'',stg)}${fold('o_pay','Оплата клиента',!T?(p?som(p):''):p>=T?'оплачен':`${nf(p)} из ${nf(T)}`,pay)}${fold('o_doc','Документы','',docRows(o))}${fold('o_mat','Материалы и прибыль',T?(E.left<0?'−':'+')+nf(Math.abs(E.left)):'',prof)}${fold('o_abt','О заказе','',about)}</div></section><div class="space"></div>`;
- const [a,b]=nextStep(o);
+ const about=`<dl class="facts">${ln('Телефон',o.phone)}${ln('Адрес',o.address)}${ln('Заметка',o.notes)}${ln('Откуда',SRC[o.src])}${sp().length>1?ln('Сфера',SPH[o.kind].n):''}</dl><div class="dgroup" style="margin-left:0">История</div><ol class="hist">${(o.log||[]).map(x=>`<li style="--c:${sCol(x.k)}"><b>${x.t?esc(x.t):sName(x.k)}</b><span>${dLabel(x.at.slice(0,10)).toLowerCase()}, ${x.at.slice(11,16)}${x.by&&mate(x.by)?` · <em>${esc(first(mate(x.by).name))}</em>`:''}</span></li>`).join('')}</ol><button class="btn danger block" style="margin-top:14px" onclick="delOrder('${o.id}')">Удалить заказ</button>`;
+ h+=`<section class="sec"><div class="card rows folds">${fold('o_stg','Этапы и мастера',due&&(lead()||may('money'))?`<b class="lowtag">к выплате ${nf(due)}</b>`:'',stg)}${$$?fold('o_pay','Оплата клиента',!T?(p?som(p):''):p>=T?'оплачен':`${nf(p)} из ${nf(T)}`,pay)+fold('o_doc','Документы','',docRows(o)):''}${may('money')?fold('o_mat','Материалы и прибыль',T?(E.left<0?'−':'+')+nf(Math.abs(E.left)):'',prof):''}${fold('o_abt','О заказе','',about)}</div></section><div class="space"></div>`;
+ const [a,b]=nextStep(o).filter(x=>okCall(x[1]));
  return h+(a?`<div class="dock">${b?`<button class="btn ghost" onclick="${b[1]}">${b[0]}</button>`:''}<button class="btn grow" onclick="${a[1]}">${a[0]}</button></div>`:'');
 };
 
@@ -1792,8 +1823,8 @@ const flat=d=>itemParams(d).flatMap(g=>g[1]);
 PAGES.pitem=r=>{
  const o=ord(r.oid),i=o?.items.find(x=>x.id===r.iid);if(!i)return PAGES.order({id:r.oid});
  const c=price(i);
- return nav(esc(i.name),`<button class="icon-btn" onclick="askDelItem('${o.id}','${i.id}')" aria-label="Удалить изделие">${I('trash')}</button>`)+`<div class="sec" style="margin-top:4px"><div class="paper">${draw(i)}</div><div class="pprice"><span>${i.qty} шт. × ${nf(c.unit)}</span><b>${som(c.total)}</b></div><p class="holdnote">${I('lock',16)}Чтобы изменить, удерживайте строку или нажмите карандаш</p></div>`
-  +itemParams(i).map(([t,L])=>`<div class="sec" style="margin-top:14px"><div class="dgroup" style="margin-top:0">${t}</div><div class="card rows">${L.map(p=>`<div class="row hold"><span class="pl">${p.l}</span><span class="pv">${p.hex?`<i style="background:${p.hex}"></i>`:''}${esc(p.show)}</span><button class="pen" onclick="paramSheet('${o.id}','${i.id}','${p.k}')" aria-label="Изменить: ${p.l}">${I('edit',18)}</button></div>`).join('')}</div></div>`).join('')+'<div class="space"></div>';
+ return nav(esc(i.name),`<button class="icon-btn" onclick="askDelItem('${o.id}','${i.id}')" aria-label="Удалить изделие">${I('trash')}</button>`)+`<div class="sec" style="margin-top:4px"><div class="paper">${draw(i)}</div><div class="pprice"><span>${i.qty} шт.${may('price')?` × ${nf(c.unit)}`:''}</span>${may('price')?`<b>${som(c.total)}</b>`:''}</div>${may('edit')?`<p class="holdnote">${I('lock',16)}Чтобы изменить, удерживайте строку или нажмите карандаш</p>`:''}</div>`
+  +itemParams(i).map(([t,L])=>`<div class="sec" style="margin-top:14px"><div class="dgroup" style="margin-top:0">${t}</div><div class="card rows">${L.filter(p=>p.u!=='сом'||may('price')).map(p=>`<div class="row hold"><span class="pl">${p.l}</span><span class="pv">${p.hex?`<i style="background:${p.hex}"></i>`:''}${esc(p.show)}</span><button class="pen" onclick="paramSheet('${o.id}','${i.id}','${p.k}')" aria-label="Изменить: ${p.l}">${I('edit',18)}</button></div>`).join('')}</div></div>`).join('')+'<div class="space"></div>';
 };
 function paramSheet(oid,iid,k){
  const i=ord(oid).items.find(x=>x.id===iid),p=flat(i).find(x=>x.k===k),s=p.u==='шт.'?1:p.u==='сом'?100:10,up=`paramPrice('${oid}','${iid}','${k}')`;
@@ -1818,7 +1849,7 @@ function paramAsk(oid,iid,k){
  const T0=orderTotal(o),T1=T0-t.was+t.now,rows=L.slice(0,6).map(y=>y.slice(0,3));if(T0!==T1)rows.push(['Сумма заказа',som(T0),som(T1)]);
  const note=g==='prod'?'Заказ уже в цеху. Мастер увидит изменение на своём экране.':g==='done'?'Изделие уже изготовлено. Проверьте, нужно ли менять.':'';
  yesDiff(`${i.name}: изменить?`,rows,()=>{
-  const n=o.items.indexOf(i),txt=`${i.name}: ${L.slice(0,3).map(y=>`${y[0].toLowerCase()} ${y[1]||'—'} → ${y[2]}`).join(', ')}`,lg={k:o.status,at:stamp(),t:txt},u0=o.upd;
+  const n=o.items.indexOf(i),txt=`${i.name}: ${L.slice(0,3).map(y=>`${y[0].toLowerCase()} ${y[1]||'—'} → ${y[2]}`).join(', ')}`,lg={k:o.status,at:stamp(),t:txt,by:byMe()},u0=o.upd;
   o.items[n]=x;(o.log??=[]).push(lg);if(g==='prod')o.upd={at:lg.at,t:txt};save();closeSheet();render();
   toast('Изменено',['Отменить',()=>{o.items[n]=i;o.log=o.log.filter(z=>z!==lg);o.upd=u0;save();render()}]);
  },note);
@@ -1828,7 +1859,7 @@ function askDelItem(oid,iid){const o=ord(oid),i=o.items.find(x=>x.id===iid);yes(
 (()=>{
  let h=null;const D=document,off=()=>{if(h){clearTimeout(h.t);h.r.classList.remove('hl');h=null}};
  D.addEventListener('pointerdown',e=>{
-  const r=e.target instanceof Element&&e.target.closest('.hold');off();if(!r||e.target.closest('.pen')||e.button)return;
+  const r=e.target instanceof Element&&e.target.closest('.hold');off();if(!r||!r.querySelector('.pen')||e.target.closest('.pen')||e.button)return;
   h={r,x:e.clientX,y:e.clientY};r.classList.add('hl');h.t=setTimeout(()=>{const b=r.querySelector('.pen');off();navigator.vibrate?.(12);b.click()},480);
  });
  D.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>9)off()});
@@ -1857,17 +1888,17 @@ function delOrder(id){const o=ord(id);ask(`Удалить заказ №${o.no}?
 
 function newOrderSheet(cid){
  const c=cid&&cli(cid);
- sheet('Новый заказ',`${fld('Клиент *',`<input class="inp" id="n_name" placeholder="Имя или название" autocomplete="off" value="${esc(c?.name||'')}">`)}${fld('Телефон для WhatsApp',`<input class="inp" id="n_phone" type="tel" inputmode="tel" value="${esc(c?.phone||'+996 ')}">`)}${fld('Адрес объекта',`<input class="inp" id="n_addr" placeholder="Город, улица, дом" value="${esc(c?(c.address||ordersOf(c)[0]?.address||''):'')}">`)}${sp().length>1?`<div class="fld"><span>Что делаем</span>${radios('n_kind',sp().map(k=>({id:k,name:SPH[k].n})),sp()[0])}</div>`:''}<div class="fld"><span>Откуда клиент</span>${radios('n_src',Object.entries(SRC).map(([id,name])=>({id,name})),c?.src||'wa')}</div><label class="check"><input type="checkbox" id="n_ev" checked onchange="$('#n_evf').style.display=this.checked?'':'none'">Сразу записать на замер</label><div id="n_evf"><div class="grid2">${fld('Дата',`<input class="inp" type="date" id="n_date" value="${iso(addDays(new Date(),1))}">`)}${fld('Время','<input class="inp" type="time" id="n_time" value="10:00">')}</div>${fld('Замерщик',`<select class="sel" id="n_who">${opts(db.team,'t3')}</select>`)}</div>`,`<button class="btn block" onclick="createOrder(${c?`'${cid}'`:''})">Создать заказ</button>`);
+ sheet('Новый заказ',`${fld('Клиент *',`<input class="inp" id="n_name" placeholder="Имя или название" autocomplete="off" value="${esc(c?.name||'')}">`)}${fld('Телефон для WhatsApp',`<input class="inp" id="n_phone" type="tel" inputmode="tel" value="${esc(c?.phone||'+996 ')}">`)}${fld('Адрес объекта',`<input class="inp" id="n_addr" placeholder="Город, улица, дом" value="${esc(c?(c.address||ordersOf(c)[0]?.address||''):'')}">`)}${sp().length>1?`<div class="fld"><span>Что делаем</span>${radios('n_kind',sp().map(k=>({id:k,name:SPH[k].n})),sp()[0])}</div>`:''}<div class="fld"><span>Откуда клиент</span>${radios('n_src',Object.entries(SRC).map(([id,name])=>({id,name})),c?.src||'wa')}</div><label class="check"><input type="checkbox" id="n_ev" checked onchange="$('#n_evf').style.display=this.checked?'':'none'">Сразу записать на замер</label><div id="n_evf"><div class="grid2">${fld('Дата',`<input class="inp" type="date" id="n_date" value="${iso(addDays(new Date(),1))}">`)}${fld('Время','<input class="inp" type="time" id="n_time" value="10:00">')}</div>${fld('Замерщик',`<select class="sel" id="n_who">${opts(db.team,boss()?'t3':ME().id)}</select>`)}</div>`,`<button class="btn block" onclick="createOrder(${c?`'${cid}'`:''})">Создать заказ</button>`);
  if(!c)setTimeout(()=>$('#n_name')?.focus(),320);
 }
 function createOrder(cid){
  const name=val('n_name');if(!name){toast('Укажите имя клиента');$('#n_name').focus();return}
- const o={id:'o'+uid(),no:db.seq.order++,name,phone:val('n_phone').length>5?val('n_phone'):'',address:val('n_addr'),kind:radioVal('n_kind')||sp()[0],src:radioVal('n_src')||'wa',status:'new',who:val('n_who')||'t1',notes:'',created:TODAY,items:[],jobs:{},log:[]};
+ const o={id:'o'+uid(),no:db.seq.order++,name,phone:val('n_phone').length>5?val('n_phone'):'',address:val('n_addr'),kind:radioVal('n_kind')||sp()[0],src:radioVal('n_src')||'wa',status:'new',who:val('n_who')||'t1',by:byMe(),notes:'',created:TODAY,items:[],jobs:{},log:[]};
  const ev=$('#n_ev').checked?{id:uid(),date:val('n_date')||TODAY,time:val('n_time')||'10:00',dur:60,type:'Замер',order:o.id,who:val('n_who'),note:'',done:false}:null;
  yes('Принять заказ?',[['Клиент','',esc(name)],...(o.phone?[['Телефон','',esc(o.phone)]]:[]),...(o.address?[['Адрес','',esc(o.address)]]:[]),['Замер','',ev?`${dLabel(ev.date)}, ${ev.time}, ${esc(first(nameOf(ev.who)))}`:'пока без записи']],()=>{
  const c=cid&&digits(cli(cid).phone)===digits(o.phone)?cli(cid):clientFor(name,o.phone,o);o.cl=c.id;if(!c.address)c.address=o.address;
  db.orders.unshift(o);
- o.status=ev?'meas':'new';o.log=[{k:'new',at:stamp(),by:''},...(ev?[{k:'meas',at:stamp(),by:''}]:[])];if(ev)db.events.push(ev);st.of='work';
+ o.status=ev?'meas':'new';o.log=[{k:'new',at:stamp(),by:byMe()},...(ev?[{k:'meas',at:stamp(),by:byMe()}]:[])];if(ev)db.events.push(ev);st.of='work';
  save();closeSheet(true);st.tab='orders';st.stack=[];go('order',{id:o.id});toast(`Заказ №${o.no} принят`)});
 }
 function clientSheet(id){
@@ -1887,7 +1918,7 @@ function takePay(id){
  db.ops.push({id:uid(),date:TODAY,type:'in',amount:a,cat:paid(o)===0&&!isFin(o)?'Предоплата':'Оплата заказа',note:nt||`Оплата по заказу №${o.no}`,order:id,method:how});
  save();closeSheet(true);
  const rest=Math.max(0,orderTotal(o)-paid(o));
- if(wa)sendWA(id,`${first(o.name)}, получили оплату ${som(a)} по заказу №${o.no}. ${rest?`Остаток к оплате: ${som(rest)}.`:'Заказ оплачен полностью.'} Спасибо! — ${db.company.name}`,true);
+ if(wa)sendWA(id,say(`${first(o.name)}, получили оплату ${som(a)} по заказу №${o.no}. ${rest?`Остаток к оплате: ${som(rest)}.`:'Заказ оплачен полностью.'} Спасибо! — ${db.company.name}`,`${tr(first(o.name))}, №${o.no} заказ боюнча ${som(a)} төлөмүңүз келди. ${rest?`Калганы: ${som(rest)}.`:'Заказ толук төлөндү.'} Рахмат! — ${tr(db.company.name)}`),true);
  else render();
  toast(`Принято ${som(a)}`)});
 }
@@ -1967,18 +1998,18 @@ const lastAt=c=>c.chat.length?c.chat[c.chat.length-1].at:c.created+'T00:00';
 const tShort=at=>{const d=at.slice(0,10),x=parse(d);return d===TODAY?at.slice(11,16):d===iso(addDays(new Date(),-1))?'вчера':`${x.getDate()} ${MONS[x.getMonth()]}`};
 const cav=(c,k='')=>`<span class="cav ${k}"><span class="avatar">${ini(c.name)}</span><i class="cm ${c.src}">${I(chIcon(c),k==='big'?16:12,2.1)}</i></span>`;
 PAGES.chats=()=>{
- const live=db.clients.filter(c=>!c.arch&&(c.chat.length||c.draft)),n=live.filter(unr).length,nw=live.filter(c=>!ordersOf(c).length).length,ar=db.clients.filter(c=>c.arch).length;
+ const C=myC(),live=C.filter(c=>!c.arch&&(c.chat.length||c.draft)),n=live.filter(unr).length,nw=live.filter(c=>!ordersOf(c).length).length,ar=C.filter(c=>c.arch).length;
  if(st.cf==='arch'&&!ar)st.cf='all';
  const F=[['all','Все',0],['new','Непрочитанные',n],['lead','Без заказа',nw],...(ar?[['arch','Архив',ar]]:[])];
  return`<header class="hd"><h1>Чаты</h1><button class="btn sm" onclick="newChat()">${I('plus',18,2)}Новый</button></header>
  <div class="searchbox">${I('search',20)}<input class="inp" type="search" placeholder="Имя, телефон или текст" value="${esc(st.cq)}" oninput="st.cq=this.value;$('#clist').innerHTML=chatRows()" aria-label="Поиск по чатам"></div>
  <div class="chips" style="margin-top:12px">${F.map(([k,l,c])=>`<button class="chip ${st.cf===k?'on':''}" aria-pressed="${st.cf===k}" onclick="st.cf='${k}';render()">${l}${c?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>
- ${db.profile.ch.wa.on?'':`<div class="sec" style="margin-top:8px"><div class="card row wacon"><span class="tile t-green">${I('wa',20)}</span><span class="grow"><span class="t">WhatsApp</span><span class="s">Ещё не подключён</span></span><button class="btn sm" onclick="chSheet('wa','set')">Подключить</button></div></div>`}
+ ${db.profile.ch.wa.on||!boss()?'':`<div class="sec" style="margin-top:8px"><div class="card row wacon"><span class="tile t-green">${I('wa',20)}</span><span class="grow"><span class="t">WhatsApp</span><span class="s">Ещё не подключён</span></span><button class="btn sm" onclick="chSheet('wa','set')">Подключить</button></div></div>`}
  <div class="sec" style="margin-top:10px" id="clist">${chatRows()}</div><div class="space"></div>`;
 };
 function chatRows(){
  const q=st.cq.trim().toLowerCase();
- const L=db.clients.filter(c=>q?[c.name,c.phone,...c.chat.map(m=>m.text)].join(' ').toLowerCase().includes(q):st.cf==='arch'?c.arch:!c.arch&&(c.chat.length||c.draft)&&(st.cf==='new'?unr(c):st.cf==='lead'?!ordersOf(c).length:true)).sort((a,b)=>!!b.pin-!!a.pin||lastAt(b).localeCompare(lastAt(a)));
+ const L=myC().filter(c=>q?[c.name,c.phone,...c.chat.map(m=>m.text)].join(' ').toLowerCase().includes(q):st.cf==='arch'?c.arch:!c.arch&&(c.chat.length||c.draft)&&(st.cf==='new'?unr(c):st.cf==='lead'?!ordersOf(c).length:true)).sort((a,b)=>!!b.pin-!!a.pin||lastAt(b).localeCompare(lastAt(a)));
  if(!L.length)return`<div class="card empty"><b>${q?'Ничего не нашли':st.cf==='new'?'Всем ответили':'Чатов пока нет'}</b>${q?'Попробуйте другое имя или слово.':st.cf==='all'?'Здесь появятся сообщения клиентов.':''}</div>`;
  return`<div class="card rows">${L.map(c=>{
   const m=c.chat[c.chat.length-1],n=unr(c);
@@ -2021,16 +2052,16 @@ function picView(src){sheet('Фото',`<img src="${src}" alt="" style="display:
 // unsent text stays as a draft, so leaving the chat never loses it
 function draft(id,el){cli(id).draft=el.value.trim()?el.value:'';el.style.height='44px';el.style.height=Math.min(120,el.scrollHeight)+'px';clearTimeout(draft.t);draft.t=setTimeout(save,500)}
 function plusSheet(id){
- const c=cli(id),A=ordersOf(c),o=A.find(x=>!isFin(x))||A[0],live=o&&!isFin(o),T=o?orderTotal(o):0,rest=o?Math.max(0,T-paid(o)):0,nx=o&&nextEv(o),f=first(c.name);
+ const c=cli(id),A=ordersOf(c),o=A.find(x=>!isFin(x))||A[0],live=o&&!isFin(o),T=o?orderTotal(o):0,rest=o?Math.max(0,T-paid(o)):0,nx=o&&nextEv(o),f=tr(first(c.name));
  const tpl=[
-  !o&&['Позвать на замер',`Здравствуйте, ${f}! Спасибо, что написали. Подскажите адрес и удобное время, приедем на замер.`],
-  !o&&['Спросить размеры',`${f}, подскажите, пожалуйста, ширину и высоту. Можно прислать фото, и мы сразу назовём примерную цену.`],
-  live&&T&&sGrp(o.status)==='work'&&['Расчёт готов',`Здравствуйте, ${f}! Расчёт по заказу №${o.no} готов: ${som(T)}.`],
-  live&&o.status==='wait'&&['Спросить решение',`${f}, здравствуйте! Получилось посмотреть расчёт по заказу №${o.no}? Если есть вопросы, отвечу.`],
-  live&&sGrp(o.status)==='prod'&&['Заказ в работе',`${f}, ваш заказ №${o.no} ${o.status==='made'?'готов. Когда удобно принять монтаж?':`в производстве.${o.jobs?.make?.due?` Планируем закончить ${dLabel(o.jobs.make.due).toLowerCase()}.`:''}`}`],
-  nx&&['Напомнить о визите',`${f}, напоминаем: ${nx.type.toLowerCase()} ${dLabel(nx.date).toLowerCase()} в ${nx.time}.`],
-  rest&&paid(o)&&['Напомнить об оплате',`${f}, по заказу №${o.no} осталось оплатить ${som(rest)}. Можно наличными или переводом. Спасибо!`],
-  (!o||isFin(o))&&['Поблагодарить',`Спасибо, что выбрали ${db.company.name}! Будем рады отзыву и рекомендациям.`]].filter(Boolean);
+  !o&&['Позвать на замер',say(`Здравствуйте, ${f}! Спасибо, что написали. Подскажите адрес и удобное время, приедем на замер.`,`Саламатсызбы, ${f}! Жазганыңызга рахмат. Дарегиңизди жана ыңгайлуу убакытты айтыңызчы, өлчөөгө барабыз.`)],
+  !o&&['Спросить размеры',say(`${f}, подскажите, пожалуйста, ширину и высоту. Можно прислать фото, и мы сразу назовём примерную цену.`,`${f}, туурасы менен бийиктигин айтып коюңузчу. Сүрөт жөнөтсөңүз, болжолдуу баасын дароо айтабыз.`)],
+  live&&T&&sGrp(o.status)==='work'&&['Расчёт готов',say(`Здравствуйте, ${f}! Расчёт по заказу №${o.no} готов: ${som(T)}.`,`Саламатсызбы, ${f}! №${o.no} заказдын эсеби даяр: ${som(T)}.`)],
+  live&&o.status==='wait'&&['Спросить решение',say(`${f}, здравствуйте! Получилось посмотреть расчёт по заказу №${o.no}? Если есть вопросы, отвечу.`,`${f}, саламатсызбы! №${o.no} заказдын эсебин карап чыктыңызбы? Суроолоруңуз болсо, жооп берем.`)],
+  live&&sGrp(o.status)==='prod'&&['Заказ в работе',say(`${f}, ваш заказ №${o.no} ${o.status==='made'?'готов. Когда удобно принять монтаж?':`в производстве.${o.jobs?.make?.due?` Планируем закончить ${dLabel(o.jobs.make.due).toLowerCase()}.`:''}`}`,`${f}, №${o.no} заказыңыз ${o.status==='made'?'даяр. Качан орнотсок ыңгайлуу болот?':`даярдалып жатат.${o.jobs?.make?.due?` Бүтөт деп пландаган күн: ${tr(dLabel(o.jobs.make.due)).toLowerCase()}.`:''}`}`)],
+  nx&&['Напомнить о визите',say(`${f}, напоминаем: ${nx.type.toLowerCase()} ${dLabel(nx.date).toLowerCase()} в ${nx.time}.`,`${f}, эске салабыз: ${tr(nx.type).toLowerCase()} ${tr(dLabel(nx.date)).toLowerCase()}, саат ${nx.time}.`)],
+  rest&&paid(o)&&['Напомнить об оплате',say(`${f}, по заказу №${o.no} осталось оплатить ${som(rest)}. Можно наличными или переводом. Спасибо!`,`${f}, №${o.no} заказ боюнча ${som(rest)} төлөө калды. Накталай же которуу менен төлөсө болот. Рахмат!`)],
+  (!o||isFin(o))&&['Поблагодарить',say(`Спасибо, что выбрали ${db.company.name}! Будем рады отзыву и рекомендациям.`,`${tr(db.company.name)} — бизди тандаганыңызга рахмат! Пикириңизди жазып, тааныштарыңызга айтсаңыз, кубанабыз.`)]].filter(Boolean);
  window._tpl=tpl.map(x=>x[1]);
  const a=(t,ic,l,fn)=>`<button onclick="${fn}"><span class="tile t-${t}">${I(ic,23)}</span>${l}</button>`;
  sheet('Добавить',`<div class="agrid"><label><span class="tile t-sky">${I('cam',23)}</span>Фото<input type="file" accept="image/*" onchange="sendPhoto('${id}',this)"></label>${a('pink','image','Витрина',`pickSheet('${id}')`)}${a('green','qr','Оплата, QR',`payAsk('${id}')`)}${a('blue','file','Документы',`docsSheet('${id}')`)}${a('amber','note','Заметка',`noteSheet('${id}')`)}${a('teal','task','Задача',`taskSheet('${id}')`)}${a('orange','cal','Запись',live?`eventSheet('${o.id}')`:`newOrderSheet('${id}')`)}${a('violet','orders','Заказ',`newOrderSheet('${id}')`)}</div><div class="dgroup" style="margin-left:4px">Готовые ответы</div><div class="card rows">${tpl.map((x,i)=>`<button class="row" onclick="useTpl('${id}',${i})"><span class="grow"><span class="t">${x[0]}</span><span class="s">${esc(x[1])}</span></span></button>`).join('')}</div>`);
@@ -2055,7 +2086,7 @@ async function qrPick(el){const f=el.files[0];if(!f)return;const u=URL.createObj
 function sendPay(cid,oid){
  const c=cli(cid),o=oid&&ord(oid),a=Math.max(0,N(val('pa_sum'))),to=val('pa_to'),k=db.company;if(!to&&!k.account){toast('Напишите, куда переводить');return}
  const was=k.qr;if(window._qr)k.qr=window._qr;k.payto=to;if(!save()){k.qr=was;save();toast('В браузере закончилось место');return}
- closeSheet();sendTo(cid,`${a?`К оплате: ${som(a)}`:'Реквизиты для оплаты'}${o?` по заказу №${o.no}`:''}\nПеревод: ${to}\nПолучатель: ${k.owner||k.name}${k.account?`\nСчёт: ${k.account}${k.bank?', '+k.bank:''}`:''}`,false,null,{qr:1});
+ closeSheet();sendTo(cid,say(`${a?`К оплате: ${som(a)}`:'Реквизиты для оплаты'}${o?` по заказу №${o.no}`:''}\nПеревод: ${to}\nПолучатель: ${k.owner||k.name}${k.account?`\nСчёт: ${k.account}${k.bank?', '+k.bank:''}`:''}`,`${o?`№${o.no} заказ. `:''}${a?`Төлөнө турган сумма: ${som(a)}`:'Төлөм үчүн реквизиттер'}\nКоторуу: ${to}\nАлуучу: ${k.owner||k.name}${k.account?`\nЭсеп: ${k.account}${k.bank?', '+k.bank:''}`:''}`),false,null,{qr:1});
 }
 function docsSheet(cid){
  const A=ordersOf(cli(cid)).filter(o=>o.items.length);
@@ -2195,13 +2226,14 @@ PAGES.doc=r=>{
 function printDoc(id){const d=db.docs.find(x=>x.id===id);$('#print').innerHTML=docHTML(d);setTimeout(()=>window.print(),60)}
 function sendDoc(id){
  const d=db.docs.find(x=>x.id===id),o=ord(d.order),nakl=d.type==='nakl';
- const lines=d.rows.map((r,i)=>`${i+1}. ${r.name}, ${r.spec.split(' · ')[0]} — ${r.qty} шт × ${nf(r.price)} = ${som(r.sum)}`).join('\n');
- const txt=`Здравствуйте, ${first(o.name)}!\n${DOCT[d.type][0]} ${docNo(d)} от ${dShort(d.date)} — ${db.company.name}.\n\n${lines}\n\nИтого: ${som(d.total)}${nakl&&d.paid?`\nОплачено: ${som(d.paid)}\nК оплате: ${som(Math.max(0,d.total-d.paid))}`:''}`;
+ const lines=d.rows.map((r,i)=>`${i+1}. ${tr(r.name)}, ${r.spec.split(' · ')[0]} — ${r.qty} ${say('шт','даана')} × ${nf(r.price)} = ${som(r.sum)}`).join('\n');
+ const txt=say(`Здравствуйте, ${first(o.name)}!\n${DOCT[d.type][0]} ${docNo(d)} от ${dShort(d.date)} — ${db.company.name}.\n\n${lines}\n\nИтого: ${som(d.total)}${nakl&&d.paid?`\nОплачено: ${som(d.paid)}\nК оплате: ${som(Math.max(0,d.total-d.paid))}`:''}`,`Саламатсызбы, ${tr(first(o.name))}!\n${tr(DOCT[d.type][0])} ${docNo(d)}, ${dShort(d.date)} — ${tr(db.company.name)}.\n\n${lines}\n\nЖыйынтыгы: ${som(d.total)}${nakl&&d.paid?`\nТөлөндү: ${som(d.paid)}\nКалганы: ${som(Math.max(0,d.total-d.paid))}`:''}`);
  d.sent=stamp();
  if(d.type==='kp'&&SI(o.status)<SI('wait'))setSt(o,'wait');
  sendTo(o.cl,txt,true,null,{doc:d.id});toast(d.type==='kp'?'Отправлено, ждём ответ клиента':'Документ отправлен');
 }
 function words(num){
+ if(LANG==='ky')return wordsKy(num);
  num=Math.round(num);if(!num)return'Ноль сомов 00 тыйын';
  const uM=['','один','два','три','четыре','пять','шесть','семь','восемь','девять'],uF=['','одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
  const te=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
@@ -2257,7 +2289,7 @@ function doStockIn(){
 }
 function stockOutSheet(id){
  const s=sku(id)||db.stock[0];
- sheet('Списание со склада',`${fld('Материал',`<select class="sel" id="o_sku" onchange="$('#o_u').textContent=sku(this.value).unit">${opts(db.stock,s.id)}</select>`)}${fld('Количество, <span id="o_u">'+s.unit+'</span>','<input class="inp" type="number" inputmode="decimal" id="o_qty" placeholder="0">')}${fld('На какой заказ',`<select class="sel" id="o_ord"><option value="">Без заказа — брак, образцы, хознужды</option>${db.orders.filter(o=>!isFin(o)).map(o=>`<option value="${o.id}">№${o.no} · ${esc(o.name)}</option>`).join('')}</select>`)}`,`<button class="btn block" onclick="doStockOut()">Списать</button>`);
+ sheet('Списание со склада',`${fld('Материал',`<select class="sel" id="o_sku" onchange="$('#o_u').textContent=sku(this.value).unit">${opts(db.stock,s.id)}</select>`)}${fld('Количество, <span id="o_u">'+s.unit+'</span>','<input class="inp" type="number" inputmode="decimal" id="o_qty" placeholder="0">')}${fld('На какой заказ',`<select class="sel" id="o_ord"><option value="">Без заказа — брак, образцы, хознужды</option>${myO().filter(o=>!isFin(o)).map(o=>`<option value="${o.id}">№${o.no} · ${esc(o.name)}</option>`).join('')}</select>`)}`,`<button class="btn block" onclick="doStockOut()">Списать</button>`);
 }
 function doStockOut(force){
  const s=sku(val('o_sku')),q=N(val('o_qty'));if(q<=0){toast('Укажите количество');return}
@@ -2287,11 +2319,12 @@ PAGES.money=()=>{
  if(other)segs.push({n:'Прочее',v:other,c:'var(--c0)'});
  if(segs.length)h+=`<section class="sec"><div class="sec-h"><h2>Куда ушли деньги</h2></div><div class="card viz"><div class="donut-wrap">${donut(segs,88,13,`<b style="font:700 13px var(--body)">${kfmt(exp)}</b><small>расходы</small>`,'Расходы по категориям')}${legend(segs,kfmt)}</div></div></section>`;
  const debts=db.orders.filter(o=>owes(o)&&orderTotal(o)-paid(o)>0);
- if(debts.length)h+=`<section class="sec"><div class="sec-h"><h2>Клиенты должны</h2><span class="num">${som(debts.reduce((s,o)=>s+orderTotal(o)-paid(o),0))}</span></div><div class="card rows">${debts.map(o=>{const T=orderTotal(o),r=T-paid(o);return`<div class="row">${ring((T-r)/T,42,5,'var(--app-success-line)',`<b style="font:650 10.5px var(--body)">${pct(T-r,T)}</b>`,'Оплачено '+pct(T-r,T))}<button class="grow" style="text-align:left" onclick="go('order',{id:'${o.id}'})"><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.name)}</div><div class="s">Долг ${som(r)}</div></button><button class="btn sm wa" style="width:44px;padding:0" aria-label="Напомнить об оплате в WhatsApp" title="Напомнить в WhatsApp" onclick="sendWA('${o.id}','${esc(first(o.name))}, по заказу №${o.no} осталось оплатить ${som(r)}. Спасибо! — ${esc(db.company.name)}')">${I('wa',19)}</button></div>`}).join('')}</div></section>`;
+ if(debts.length)h+=`<section class="sec"><div class="sec-h"><h2>Клиенты должны</h2><span class="num">${som(debts.reduce((s,o)=>s+orderTotal(o)-paid(o),0))}</span></div><div class="card rows">${debts.map(o=>{const T=orderTotal(o),r=T-paid(o);return`<div class="row">${ring((T-r)/T,42,5,'var(--app-success-line)',`<b style="font:650 10.5px var(--body)">${pct(T-r,T)}</b>`,'Оплачено '+pct(T-r,T))}<button class="grow" style="text-align:left" onclick="go('order',{id:'${o.id}'})"><div class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.name)}</div><div class="s">Долг ${som(r)}</div></button><button class="btn sm wa" style="width:44px;padding:0" aria-label="Напомнить об оплате в WhatsApp" title="Напомнить в WhatsApp" onclick="debtWA('${o.id}')">${I('wa',19)}</button></div>`}).join('')}</div></section>`;
  const sorted=[...ops].sort((a,b)=>b.date.localeCompare(a.date));let last='';
  h+=`<section class="sec"><div class="sec-h"><h2>Операции</h2><span class="muted" style="font-size:13px">${ops.length}</span></div>${sorted.length?sorted.map(x=>{let g='';if(x.date!==last){g=(last?'</div>':'')+`<div class="dgroup">${dLabel(x.date)}</div><div class="card rows">`;last=x.date}const o=ord(x.order);return g+`<button class="mv" style="width:100%;text-align:left" onclick="opSheet('${x.type}','${x.id}')"><span class="mark ${x.type==='in'?'in-mark':'out-mark'}">${I(x.type==='in'?'inA':'outA',18,2)}</span><div class="grow" style="min-width:0"><div style="font-weight:550;font-size:14.5px">${esc(x.cat)}</div><div class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o?`№${o.no} · ${esc(o.name)}`:esc(x.note||'')}</div></div><span class="num ${x.type==='in'?'amt-in':'amt-out'}" style="font-size:15px">${x.type==='in'?'+':'−'}${nf(x.amount)}</span></button>`}).join('')+'</div>':`<div class="card empty"><b>В этом месяце операций нет</b>Записывайте оплаты, закупки и зарплаты — прибыль посчитается сама.</div>`}</section>`;
  return h+'<div class="space"></div>';
 };
+function debtWA(id){const o=ord(id),r=som(orderTotal(o)-paid(o)),f=tr(first(o.name));sendWA(id,say(`${f}, по заказу №${o.no} осталось оплатить ${r}. Спасибо! — ${db.company.name}`,`${f}, №${o.no} заказ боюнча ${r} төлөө калды. Рахмат! — ${tr(db.company.name)}`))}
 function opSheet(type,id,pre){
  const x=id?db.ops.find(o=>o.id===id):null,cats=type==='in'?CAT_IN:CAT_OUT,keep=pre?sheetDirty:false;
  const v=pre||(x?{sum:x.amount,cat:x.cat,ord:x.order||'',date:x.date,note:x.note||''}:{sum:'',cat:'',ord:'',date:TODAY,note:''});
@@ -2314,10 +2347,10 @@ function delOp(id){const x=db.ops.find(o=>o.id===id);ask('Удалить зап�
 /* ---------- events ---------- */
 function eventSheet(oid,eid,t0){
  const e=eid?db.events.find(x=>x.id===eid):null,o0=e?e.order:oid;
- const active=db.orders.filter(o=>!isFin(o)||o.id===o0);
+ const active=myO().filter(o=>!isFin(o)||o.id===o0);
  const type=e?e.type:t0||(oid&&SI(ord(oid)?.status)>=SI('made')?'Монтаж':'Замер');
  const date=e?e.date:(st.tab==='cal'&&!st.stack.length?st.cday:TODAY),dur0=e?e.dur:60;
- const body=`<div class="fld" style="margin-top:4px"><span>Что</span>${radios('e_type',EVT,type)}</div>${fld('Заказ',`<select class="sel" id="e_ord">${active.map(o=>`<option value="${o.id}" ${o.id===o0?'selected':''}>№${o.no} · ${esc(o.name)}</option>`).join('')}</select>`)}<div class="grid3">${fld('Дата',`<input class="inp" type="date" id="e_date" value="${date}">`)}${fld('Время',`<input class="inp" type="time" id="e_time" value="${e?e.time:'10:00'}">`)}${fld('Длится',`<select class="sel" id="e_dur">${[[30,'30 мин'],[60,'1 ч'],[120,'2 ч'],[180,'3 ч'],[240,'4 ч'],[300,'5 ч'],[480,'день']].map(([v,l])=>`<option value="${v}" ${v===dur0?'selected':''}>${l}</option>`).join('')}</select>`)}</div>${fld('Кто едет',`<select class="sel" id="e_who">${opts(db.team,e?e.who:'t3')}</select>`)}${fld('Заметка',`<input class="inp" id="e_note" placeholder="Например, взять лестницу" value="${esc(e?.note||'')}">`)}`
+ const body=`<div class="fld" style="margin-top:4px"><span>Что</span>${radios('e_type',EVT,type)}</div>${fld('Заказ',`<select class="sel" id="e_ord">${active.map(o=>`<option value="${o.id}" ${o.id===o0?'selected':''}>№${o.no} · ${esc(o.name)}</option>`).join('')}</select>`)}<div class="grid3">${fld('Дата',`<input class="inp" type="date" id="e_date" value="${date}">`)}${fld('Время',`<input class="inp" type="time" id="e_time" value="${e?e.time:'10:00'}">`)}${fld('Длится',`<select class="sel" id="e_dur">${[[30,'30 мин'],[60,'1 ч'],[120,'2 ч'],[180,'3 ч'],[240,'4 ч'],[300,'5 ч'],[480,'день']].map(([v,l])=>`<option value="${v}" ${v===dur0?'selected':''}>${l}</option>`).join('')}</select>`)}</div>${fld('Кто едет',`<select class="sel" id="e_who">${opts(db.team,e?e.who:boss()?'t3':ME().id)}</select>`)}${fld('Заметка',`<input class="inp" id="e_note" placeholder="Например, взять лестницу" value="${esc(e?.note||'')}">`)}`
   +(e?`<label class="check"><input type="checkbox" id="e_done" ${e.done?'checked':''}>Выполнено</label><label class="check"><input type="checkbox" id="e_wa">Сообщить клиенту новое время в WhatsApp</label>`
      :`<label class="check"><input type="checkbox" id="e_wa" checked>Сразу отправить клиенту подтверждение в WhatsApp</label><button class="link" style="margin-top:14px" onclick="guardSheet(newOrderSheet)">Клиента ещё нет? Создать заказ</button>`);
  sheet(e?'Запись':'Новая запись',body,e?`<div class="btns"><button class="btn danger" style="flex:none;width:52px;padding:0" onclick="delEvent('${e.id}')" aria-label="Удалить запись">${I('trash',20)}</button><button class="btn" onclick="addEvent('${e.id}')">Сохранить</button></div>`:`<button class="btn block" onclick="addEvent()">Записать</button>`);
@@ -2340,6 +2373,7 @@ function delEvent(id){const e=db.events.find(x=>x.id===id),o=ord(e.order);ask('�
 
 /* ---------- settings ---------- */
 PAGES.settings=()=>{
+ if(!boss())return PAGES.profile();
  const c=db.company,m=monthSum(TODAY.slice(0,7)),pr=m.inc-m.exp,low=db.stock.filter(s=>s.qty<s.min).length,on=Object.entries(db.profile.ch).filter(([,x])=>x.on).map(([k])=>CH[k].n.split(' ')[0]);
  const row=(fn,tone,ic,t,v='',cls='')=>`<button class="row set" onclick="${fn}"><span class="tile t-${tone}">${I(ic,19)}</span><span class="grow t">${t}</span><span class="fv ${cls}">${v}</span>${I('chev',18)}</button>`;
  return`<header class="hd"><h1>Настройки</h1></header>
@@ -2360,7 +2394,9 @@ PAGES.settings=()=>{
   ${row("go('company')",'slate','home','Реквизиты',c.inn?'':'не заполнены')}
  </div></div>
  <div class="sec"><div class="card rows">
+  ${langRow()}
   ${row('exportData()','indigo','down','Скачать копию данных')}
+  ${row('askOut()','slate','out','Выйти')}
   ${row('resetDemo()','red','alert','Начать заново')}
  </div><p class="note">Прототип. Данные хранятся только в этом браузере.</p></div><div class="space"></div>`;
 };
@@ -2369,15 +2405,15 @@ function exportData(){const a=document.createElement('a');a.href=URL.createObjec
 
 PAGES.team=()=>{
  const end=iso(addDays(new Date(),6)),wk=db.team.map(m=>({m,n:db.events.filter(e=>e.who===m.id&&!e.done&&e.date>=TODAY&&e.date<=end).length})),wmx=Math.max(1,...wk.map(x=>x.n)),wt=wk.reduce((a,x)=>a+x.n,0);
- return nav('Команда',`<button class="icon-btn" onclick="mateSheet()" aria-label="Добавить сотрудника">${I('plus',24,2)}</button>`)+`<div class="sec" style="margin-top:4px"><div class="card viz" style="margin-bottom:12px"><div class="viz-h"><b>Выезды на 7 дней</b><span>${wt} ${pl(wt,'запись','записи','записей')}</span></div><div style="display:grid;gap:2px;margin-top:10px">${wk.map(x=>`<div class="hbar"><span>${esc(first(x.m.name))}</span><div class="tr"><i style="width:${x.n/wmx*100}%;background:var(--app-action-line)"></i></div><b>${x.n}</b></div>`).join('')}</div></div><div class="card rows">${db.team.map(m=>{const today=db.events.filter(e=>e.who===m.id&&e.date===TODAY&&!e.done),act=db.orders.filter(o=>o.who===m.id&&!isFin(o)).length;return`<button class="row" style="padding:13px 14px" onclick="mateView('${m.id}')"><span class="avatar" style="background:${m.color}">${ini(m.name)}</span><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${m.role} · ${today.length?`сегодня ${today.map(e=>e.time).join(', ')}`:'сегодня свободен'}${(s=>s?` · <b class="lowtag">к выплате ${nf(s)}</b>`:'')(owed(m.id).reduce((a,x)=>a+x.sum,0))}</div></div><span class="mono muted" style="font-size:12.5px">${act} ${pl(act,'заказ','заказа','заказов')}</span></button>`}).join('')}</div><p class="note">Каждому сотруднику можно назначить заказ и записи. В рабочей версии у монтажника будет своё приложение с расписанием.</p></div>`;
+ return nav('Команда',`<button class="icon-btn" onclick="mateSheet()" aria-label="Добавить сотрудника">${I('plus',24,2)}</button>`)+`<div class="sec" style="margin-top:4px"><div class="card viz" style="margin-bottom:12px"><div class="viz-h"><b>Выезды на 7 дней</b><span>${wt} ${pl(wt,'запись','записи','записей')}</span></div><div style="display:grid;gap:2px;margin-top:10px">${wk.map(x=>`<div class="hbar"><span>${esc(first(x.m.name))}</span><div class="tr"><i style="width:${x.n/wmx*100}%;background:var(--app-action-line)"></i></div><b>${x.n}</b></div>`).join('')}</div></div><div class="card rows">${db.team.map(m=>{const today=db.events.filter(e=>e.who===m.id&&e.date===TODAY&&!e.done),act=db.orders.filter(o=>o.who===m.id&&!isFin(o)).length;return`<button class="row" style="padding:13px 14px" onclick="mateView('${m.id}')"><span class="avatar" style="background:${m.color}">${ini(m.name)}</span><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${m.role} · ${today.length?`сегодня ${today.map(e=>e.time).join(', ')}`:'сегодня свободен'}${(s=>s?` · <b class="lowtag">к выплате ${nf(s)}</b>`:'')(owed(m.id).reduce((a,x)=>a+x.sum,0))}</div></div><span class="mono muted" style="font-size:12.5px">${act} ${pl(act,'заказ','заказа','заказов')}</span></button>`}).join('')}</div><p class="note">Нажмите на сотрудника, чтобы открыть ему вход и выбрать, что он видит.</p></div>`;
 };
 function mateView(id){
  const m=mate(id),evs=db.events.filter(e=>e.who===id&&!e.done&&e.date>=TODAY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- sheet(esc(m.name),`<div class="muted" style="margin:2px 2px 12px">${m.role} · ${esc(m.phone)}</div><div class="btns"><a class="btn wa" href="${waLink(m.phone,'')}" target="_blank" rel="noopener">${I('wa',19)}WhatsApp</a><a class="btn ghost" href="${tel(m.phone)}">${I('phone',19)}Позвонить</a></div>${(L=>L.length?`<div class="dgroup" style="margin-left:2px">К выплате</div><div class="card rows">${L.map(x=>`<div class="row"><span class="grow"><span class="t">${x.n}</span><span class="s">№${x.o.no} · ${esc(x.o.name)}</span></span><span class="num">${nf(x.sum)}</span></div>`).join('')}</div><button class="btn wa block" style="margin-top:10px" onclick="payJobs(${esc(JSON.stringify(L.map(x=>[x.o.id,x.k])))})">Выплатить ${som(L.reduce((a,x)=>a+x.sum,0))}</button>`:'')(owed(id))}<div class="dgroup" style="margin-left:2px">Ближайшие выезды</div>${evs.length?`<div class="card rows">${evs.map(e=>{const o=ord(e.order);return`<div class="row"><span class="pill ev-${e.type}">${e.type}</span><div class="grow"><div class="t">${dLabel(e.date)}, ${e.time}</div><div class="s">${esc(o?.name||'')} · ${esc(o?.address||'')}</div></div></div>`}).join('')}</div>`:'<p class="note">Записей нет.</p>'}<div class="btns" style="margin-top:18px"><button class="btn ghost" onclick="mateSheet('${id}')">${I('edit',18)}Изменить</button><button class="btn danger" onclick="delMate('${id}')">Убрать из команды</button></div>`);
+ sheet(esc(m.name),`<div class="muted" style="margin:2px 2px 12px">${m.role} · ${esc(m.phone)}</div><div class="btns"><a class="btn wa" href="${waLink(m.phone,'')}" target="_blank" rel="noopener">${I('wa',19)}WhatsApp</a><a class="btn ghost" href="${tel(m.phone)}">${I('phone',19)}Позвонить</a></div>${isLead(m)?'':`<div class="card rows" style="margin-top:12px"><button class="row" onclick="go('access',{id:'${id}'})">${I('lock',20)}<span class="grow"><span class="t">Доступ в приложение</span><span class="s">${accState(m)[0]}</span></span>${I('chev',18)}</button></div>`}${(L=>L.length?`<div class="dgroup" style="margin-left:2px">К выплате</div><div class="card rows">${L.map(x=>`<div class="row"><span class="grow"><span class="t">${x.n}</span><span class="s">№${x.o.no} · ${esc(x.o.name)}</span></span><span class="num">${nf(x.sum)}</span></div>`).join('')}</div><button class="btn wa block" style="margin-top:10px" onclick="payJobs(${esc(JSON.stringify(L.map(x=>[x.o.id,x.k])))})">Выплатить ${som(L.reduce((a,x)=>a+x.sum,0))}</button>`:'')(owed(id))}<div class="dgroup" style="margin-left:2px">Ближайшие выезды</div>${evs.length?`<div class="card rows">${evs.map(e=>{const o=ord(e.order);return`<div class="row"><span class="pill ev-${e.type}">${e.type}</span><div class="grow"><div class="t">${dLabel(e.date)}, ${e.time}</div><div class="s">${esc(o?.name||'')} · ${esc(o?.address||'')}</div></div></div>`}).join('')}</div>`:'<p class="note">Записей нет.</p>'}<div class="btns" style="margin-top:18px"><button class="btn ghost" onclick="mateSheet('${id}')">${I('edit',18)}Изменить</button>${id==='t1'?'':`<button class="btn danger" onclick="delMate('${id}')">Убрать из команды</button>`}</div>`);
 }
-function delMate(id){if(db.team.length<=1){toast('В команде должен остаться хотя бы один человек');return}const m=mate(id),lead=db.team.find(t=>t.id!==id);ask('Убрать из команды?',`${esc(m.name)}, ${m.role.toLowerCase()}. Заказы и записи этого сотрудника перейдут: ${esc(lead.name)}.`,[['Убрать из команды','danger',()=>{db.orders.forEach(o=>{if(o.who===id)o.who=lead.id});db.events.forEach(e=>{if(e.who===id)e.who=lead.id});db.team=db.team.filter(t=>t.id!==id);save();closeSheet();render();toast('Сотрудник убран')}],['Отмена','ghost']])}
-function mateSheet(id){const m=id?mate(id):null;sheet(m?'Сотрудник':'Новый сотрудник',`${fld('Имя и фамилия',`<input class="inp" id="t_name" value="${esc(m?.name||'')}">`)}${fld('Телефон',`<input class="inp" type="tel" id="t_phone" value="${esc(m?.phone||'+996 ')}">`)}<div class="fld"><span>Роль</span>${radios('t_role',ROLES,m?.role||'Монтажник')}</div>`,`<button class="btn block" onclick="addMate(${m?`'${id}'`:''})">${m?'Сохранить':'Добавить в команду'}</button>`)}
-function addMate(id){const name=val('t_name');if(!name){toast('Введите имя');return}if(id){Object.assign(mate(id),{name,phone:val('t_phone'),role:radioVal('t_role')});save();closeSheet();render();toast('Сохранено');return}const colors=['#B8338A','#9A7400','#2F6BEA','#0B8C78','#B4531A','#5D6270'];db.team.push({id:'t'+uid(),name,phone:val('t_phone'),role:radioVal('t_role'),color:colors[db.team.length%colors.length]});save();closeSheet();render();toast(`${first(name)} в команде`)}
+function delMate(id){if(id==='t1'){toast('Владельца цеха убрать нельзя');return}const m=mate(id),lead=db.team.find(t=>t.id!==id);ask('Убрать из команды?',`${esc(m.name)}, ${m.role.toLowerCase()}. Заказы и записи этого сотрудника перейдут: ${esc(lead.name)}.`,[['Убрать из команды','danger',()=>{db.orders.forEach(o=>{if(o.who===id)o.who=lead.id});db.events.forEach(e=>{if(e.who===id)e.who=lead.id});db.team=db.team.filter(t=>t.id!==id);save();closeSheet();render();toast('Сотрудник убран')}],['Отмена','ghost']])}
+function mateSheet(id){const m=id?mate(id):null;sheet(m?'Сотрудник':'Новый сотрудник',`${fld('Имя и фамилия',`<input class="inp" id="t_name" value="${esc(m?.name||'')}">`)}${fld('Телефон',`<input class="inp" type="tel" id="t_phone" value="${esc(m?.phone||'+996 ')}">`)}${id==='t1'?'':`<div class="fld"><span>Роль</span>${radios('t_role',ROLES,m?.role||'Монтажник')}</div>`}`,`<button class="btn block" onclick="addMate(${m?`'${id}'`:''})">${m?'Сохранить':'Добавить в команду'}</button>`)}
+function addMate(id){const name=val('t_name');if(!name){toast('Введите имя');return}if(id){const m=mate(id),f={name,phone:val('t_phone'),role:radioVal('t_role')||m.role};yesDiff('Изменить сотрудника?',[['Имя',m.name,f.name],['Телефон',m.phone,f.phone],['Роль',m.role,f.role]],()=>{if(f.role!==m.role)delete m.can;Object.assign(m,f);save();closeSheet();render();toast('Сохранено')},f.role!==m.role?(f.role==='Руководитель'?'Руководитель видит и меняет всё.':'Доступ станет таким, как обычно у этой роли.'):'');return}const colors=['#B8338A','#9A7400','#2F6BEA','#0B8C78','#B4531A','#5D6270'];db.team.push({id:'t'+uid(),name,phone:val('t_phone'),role:radioVal('t_role'),color:colors[db.team.length%colors.length]});save();closeSheet();render();toast(`${first(name)} в команде`)}
 
 PAGES.docs=()=>{
  const list=[...db.docs].sort((a,b)=>b.date.localeCompare(a.date));
@@ -2523,7 +2559,7 @@ function shareSheet(){
  sheet('Кому отправить',`<div class="card rows">${navigator.share?`<button class="row" onclick="shareItem('${x.id}')">${I('send',20)}<span class="grow"><span class="t">Другому человеку</span><span class="s">Фото через WhatsApp, Telegram или Instagram</span></span>${I('chev',18)}</button>`:''}${a.map(o=>`<button class="row" onclick="closeSheet();sendShow('${o.id}',['${x.id}'])"><span class="avatar sm">${ini(o.name)}</span><span class="grow"><span class="t">${esc(o.name)}</span><span class="s">${chName(o)}</span></span>${I('chev',18)}</button>`).join('')}</div>${a.length||navigator.share?'':'<p class="note">Клиентов пока нет. Создайте заказ, и фото можно будет отправить в чат.</p>'}`);
 }
 async function shareItem(id){
- const x=db.show.items.find(v=>v.id===id),text=`${x.name}. ${shPrice(x)}\n${db.company.name}, ${db.company.phone}`;
+ const x=db.show.items.find(v=>v.id===id),text=`${tr(x.name)}. ${tr(shPrice(x))}\n${db.company.name}, ${db.company.phone}`;
  try{
   const c=await shrink(shImg(x),1200),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),f=new File([b],'ustapro.jpg',{type:'image/jpeg'});
   await navigator.share(navigator.canShare?.({files:[f]})?{files:[f],text}:{text});closeSheet();
@@ -2531,7 +2567,7 @@ async function shareItem(id){
 }
 function sendShow(cid,ids){
  const o=cli(cid),L=ids.map(id=>db.show.items.find(x=>x.id===id)).filter(Boolean);if(!L.length){toast('Выберите хотя бы один вариант');return}
- sendTo(cid,`${first(o.name)}, посмотрите ${L.length>1?'варианты':'вариант'}:\n${L.map(x=>`• ${x.name}${db.show.prices&&N(x.price)?', от '+som(x.price):''}`).join('\n')}\nКакой вам ближе?`,false,L.map(x=>x.id));
+ sendTo(cid,say(`${first(o.name)}, посмотрите ${L.length>1?'варианты':'вариант'}:\n${L.map(x=>`• ${x.name}${db.show.prices&&N(x.price)?', от '+som(x.price):''}`).join('\n')}\nКакой вам ближе?`,`${tr(first(o.name))}, ${L.length>1?'варианттарды':'вариантты'} карап көрүңүз:\n${L.map(x=>`• ${tr(x.name)}${db.show.prices&&N(x.price)?`, ${som(x.price)}дон`:''}`).join('\n')}\nКайсынысы жакты?`),false,L.map(x=>x.id));
 }
 function pickSheet(oid){
  const L=showItems();
@@ -2546,13 +2582,19 @@ function obGo(s){arm();closeSheet(true);st.ob.step=s;render(true);setTimeout(()=
 function obBack(){const s=st.ob.step,i=OBS.indexOf(s);obGo(s==='bot'?'tg':i<=0?'welcome':OBS[i-1])}
 function obFrame(title,sub,body,foot){
  const i=OBS.indexOf(st.ob.step);
- return`<div class="ob"><div class="ob-top"><button class="icon-btn" onclick="obBack()" aria-label="Назад">${I('back',24,2)}</button><div class="ob-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${OBS.length}" aria-valuenow="${i+1}" aria-label="Шаг ${i+1} из ${OBS.length}">${OBS.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><span class="sp"></span></div><div class="ob-body"><h1>${title}</h1>${sub?`<p class="ob-sub">${sub}</p>`:''}${body}</div><div class="ob-foot">${foot}</div></div>`;
+ const solo=st.ob.staff||st.ob.keep;
+ return`<div class="ob"><div class="ob-top"><button class="icon-btn" onclick="obBack()" aria-label="Назад">${I('back',24,2)}</button><div class="ob-prog" ${solo?'hidden':''} role="progressbar" aria-valuemin="1" aria-valuemax="${OBS.length}" aria-valuenow="${i+1}" aria-label="Шаг ${i+1} из ${OBS.length}">${OBS.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><span class="sp"></span></div><div class="ob-body"><h1>${title}</h1>${sub?`<p class="ob-sub">${sub}</p>`:''}${body}</div><div class="ob-foot">${foot}</div></div>`;
 }
 const obNext=(fn,l='Дальше',dis=false)=>`<button class="btn block" onclick="${fn}" ${dis?'disabled':''}>${l}</button>`;
 const OB={
- welcome:()=>`<div class="ob ob-w"><div class="ob-hero" aria-hidden="true">${['h_curt','h_furn','h_win'].map(k=>`<img class="${k}" src="${IMG[k]}" alt="" decoding="sync">`).join('')}</div><div class="ob-body"><div class="wordmark">Usta<i>Pro</i></div><h1>Цех в телефоне</h1><p class="ob-sub">Заказы, замеры, склад и деньги — для тех, кто делает окна и двери, мебель, шторы и жалюзи.</p></div><div class="ob-foot">${obNext("obGo('tg')",'Начать')}<p class="note">Вход через Telegram, без пароля</p></div></div>`,
- tg:()=>{const p=st.ob.phone;return obFrame(p?'Номер подтверждён':'Вход через Telegram',p?`Вы вошли как ${esc(p)}.`:'Без пароля и без SMS. Наш бот подтвердит номер за пару нажатий.',p?`<button class="link" style="margin:18px 4px 0" onclick="st.ob.phone='';render()">Войти с другим номером</button>`:`<ol class="how tg-how"><li>Откройте бота UstaPro</li><li>Нажмите «Поделиться номером»</li><li>Вернитесь в приложение</li></ol>`,p?obNext("obGo('sphere')"):`<button class="btn block tgb" onclick="obBot()">${I('send',20)}Открыть Telegram</button><p class="note">Прототип: чат с ботом показан для примера</p>`)},
- bot:()=>{const k=st.ob.bot,p='+996 555 10 20 30',b=(t,c='')=>`<div class="tgm ${c}">${t}</div>`;return`<div class="tgs"><header><button class="icon-btn" onclick="obBack()" aria-label="Назад">${I('back',24,2)}</button><span class="tg-av">U</span><div class="grow"><b>UstaPro</b><small>${k===1?'печатает…':'бот'}</small></div></header><div class="tgc">${b('/start','me')}${b('Здравствуйте! Чтобы войти в UstaPro, подтвердите номер телефона. Нажмите кнопку внизу.')}${k>0?b(`<span class="tg-ct"><i>${I('phone',18)}</i><span><b>Ваш номер</b>${p}</span></span>`,'me'):''}${k>1?b('Готово, номер подтверждён. Возвращайтесь в приложение.')+`<button class="tg-in" onclick="st.ob.phone='${p}';obGo('sphere')">Вернуться в UstaPro</button>`:''}</div>${k?'':`<footer><button onclick="obShare()">${I('phone',19)}Поделиться номером</button></footer>`}</div>`},
+ welcome:()=>`<div class="ob ob-w">${langSeg(1)}<div class="ob-hero" aria-hidden="true">${['h_curt','h_furn','h_win'].map(k=>`<img class="${k}" src="${IMG[k]}" alt="" decoding="sync">`).join('')}</div><div class="ob-body"><div class="wordmark">Usta<i>Pro</i></div><h1>Цех в телефоне</h1><p class="ob-sub">Заказы, замеры, склад и деньги — для тех, кто делает окна и двери, мебель, шторы и жалюзи.</p></div><div class="ob-foot">${obNext("st.ob.staff=false;obGo('tg')",st.ob.keep?'Войти':'Начать')}<button class="btn ghost block" onclick="obStaff()">Я сотрудник цеха</button><p class="note">${st.ob.keep?'<button class="link" onclick="resetDemo()">Зарегистрировать другой цех</button>':'Вход через Telegram, без пароля'}</p></div></div>`,
+ tg:()=>{const p=!st.ob.staff&&!st.ob.keep&&st.ob.phone;return obFrame(p?'Номер подтверждён':st.ob.staff?'Вход для сотрудника':'Вход через Telegram',p?`Вы вошли как ${esc(p)}.`:st.ob.staff?'Руководитель добавляет вас в команду. Бот узнаёт ваш номер и открывает ваш цех.':'Без пароля и без SMS. Наш бот подтвердит номер за пару нажатий.',p?`<button class="link" style="margin:18px 4px 0" onclick="st.ob.phone='';render()">Войти с другим номером</button>`:`<ol class="how tg-how"><li>Откройте бота UstaPro</li><li>Нажмите «Поделиться номером»</li><li>Вернитесь в приложение</li></ol>`,p?obNext("obGo('sphere')"):`<button class="btn block tgb" onclick="obBot()">${I('send',20)}Открыть Telegram</button><p class="note">Прототип: чат с ботом показан для примера</p>`)},
+ bot:()=>{
+  const k=st.ob.bot,m=mate(st.ob.pick),p=m?m.phone||'—':'+996 555 10 20 30',b=(t,c='')=>`<div class="tgm ${c}">${t}</div>`;
+  const done=m?.off?b('Доступ закрыт. Попросите руководителя открыть его в разделе «Команда».')+`<button class="tg-in" onclick="obAsk()">Войти с другим номером</button>`
+   :b(m?isLead(m)?`Здравствуйте, ${esc(first(m.name))}! Номер подтверждён.`:`Здравствуйте, ${esc(first(m.name))}! Вы в команде: ${esc(db.company.name)}. Ваша роль: ${m.role.toLowerCase()}.`:'Готово, номер подтверждён. Возвращайтесь в приложение.')+`<button class="tg-in" onclick="${m?`enter('${m.id}')`:`st.ob.phone='${p}';obGo('sphere')`}">Вернуться в UstaPro</button>`;
+  return`<div class="tgs"><header><button class="icon-btn" onclick="obBack()" aria-label="Назад">${I('back',24,2)}</button><span class="tg-av">U</span><div class="grow"><b>UstaPro</b><small>${k===1?'печатает…':'бот'}</small></div></header><div class="tgc">${b('/start','me')}${b('Здравствуйте! Чтобы войти в UstaPro, подтвердите номер телефона. Нажмите кнопку внизу.')}${k>0?b(`<span class="tg-ct"><i>${I('phone',18)}</i><span><b>Ваш номер</b>${esc(p)}</span></span>`,'me'):''}${k>1?done:''}</div>${k?'':`<footer><button onclick="obShare()">${I('phone',19)}Поделиться номером</button></footer>`}</div>`;
+ },
  sphere:()=>obFrame('Что делает ваш цех?','Можно выбрать несколько. Чужого в приложении не будет: цех окон не увидит мебель, мебельщик — окна.',`<div style="margin-top:8px">${Object.keys(SPH).map(k=>sphCard(k,st.ob.sph.includes(k),`obSph('${k}')`)).join('')}</div>`,obNext("obGo('prod')",'Дальше',!st.ob.sph.length)),
  prod:()=>obFrame('Какие изделия берёте?','Уберите лишнее — в расчёте заказа останется только ваше.',bySph(st.ob.sph).map(s=>`<div class="dgroup">${SPH[s].n}</div>${prodChips(s,k=>st.ob.prod[s].includes(k),'obProd')}`).join(''),obNext("obGo('shop')")),
  shop:()=>obFrame('О вашем цехе','Эти данные встанут в накладные и предложения клиентам.',`${fld('Название цеха или салона','<input class="inp" id="ob_name" placeholder="Например, Ак-Терезе" value="'+esc(st.ob.name)+'" oninput="st.ob.name=this.value">')}${fld('Ваше имя и фамилия','<input class="inp" id="ob_owner" autocomplete="name" value="'+esc(st.ob.owner)+'" oninput="st.ob.owner=this.value">')}${fld('Телефон для клиентов','<input class="inp" id="ob_phone" type="tel" inputmode="tel" value="'+esc(st.ob.phone)+'" oninput="st.ob.phone=this.value">')}${fld('Город',`<select class="sel" onchange="st.ob.city=this.value">${opts(CITIES,st.ob.city)}</select>`)}${fld('Адрес цеха','<input class="inp" placeholder="Можно заполнить позже" value="'+esc(st.ob.addr)+'" oninput="st.ob.addr=this.value">')}`,obNext('obShop()')),
@@ -2568,8 +2610,8 @@ const OB={
  }
 };
 // prototype of the sign-in bot: the number comes from the Telegram contact, so there is nothing to type
-function obBot(){st.ob.bot=0;obGo('bot')}
-function obShare(){st.ob.bot=1;render(true);setTimeout(()=>{if(st.ob?.step==='bot'&&st.ob.bot===1){st.ob.bot=2;render()}},900)}
+function obBot(){st.ob.bot=0;st.ob.pick='';obGo('bot')}
+function obShare(){if(st.ob.staff){obPick();return}if(st.ob.keep)st.ob.pick='t1';obBotWait()}
 function obSph(k){const a=st.ob.sph,i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);render()}
 function obProd(s,k){flip(st.ob.prod[s],k,'Оставьте хотя бы один вид изделий');st.ob.prod[s]=PROD[s].map(x=>x[0]).filter(x=>st.ob.prod[s].includes(x));render()}
 function obShop(){
@@ -2590,19 +2632,1467 @@ function obMate(){
 function obFinish(){
  const o=st.ob,owner=o.owner.trim();
  seed({spheres:bySph(o.sph),prod:o.prod,city:o.city,ch:o.ch,team:o.team,empty:!o.demo,company:{name:o.name.trim(),owner,phone:o.phone,address:['г. '+o.city,o.addr.trim()].filter(Boolean).join(', '),inn:'',bank:'',account:''}});
- st.ob=null;Object.assign(st,{tab:'today',stack:[],draft:null,draftOrig:null,edit:null,of:'work',oq:'',cq:'',cf:'all',sc:'all',sq:'',cwho:'all',cday:TODAY,cm:TODAY.slice(0,7)});
+ sess.set('t1');st.ob=null;Object.assign(st,{tab:'today',stack:[],draft:null,draftOrig:null,edit:null,of:'work',oq:'',cq:'',cf:'all',sc:'all',sq:'',cwho:'all',cday:TODAY,cm:TODAY.slice(0,7)});
  render(true);toast(`Добро пожаловать, ${first(owner)}!`);
+}
+
+/* ================= people: who is signed in and what they may see ================= */
+// one place for every right; screens and actions both ask it
+const RIGHTS=[['all','Все заказы','Иначе видит только свои'],['price','Цены и оплата клиента','Суммы, документы, приём оплаты'],['edit','Создавать и менять заказы','Запись на замер, расчёт изделий'],['chat','Чаты с клиентами','Переписка и профиль клиента'],['shop','Работа в цеху','Принимает заказы и отмечает готовые'],['stock','Склад','Остатки, приход и списание'],['money','Деньги и отчёты','Касса, прибыль, выплаты мастерам']];
+const ROLE_CAN={'Менеджер':['all','price','edit','chat'],'Замерщик':['price','edit'],'Монтажник':[],'Сборщик в цеху':['shop'],'Швея':['shop'],'Бухгалтер':['all','price','stock','money']};
+// a right that makes no sense without another one
+const NEEDS={edit:['price'],chat:['price'],money:['price','all']};
+const SESS='ustapro-me';
+const sess={get(){try{return sessionStorage.getItem(SESS)??localStorage.getItem(SESS)??'t1'}catch(e){return't1'}},set(id){st.me=id;st.as='';try{sessionStorage.setItem(SESS,id);localStorage.setItem(SESS,id)}catch(e){}}};
+const ME=()=>mate(st.as||st.me)||{id:'',name:'',role:''};
+const isLead=m=>m.id==='t1'||m.role==='Руководитель';
+const boss=()=>!WEB&&isLead(ME());
+const rightsOf=m=>m.can||ROLE_CAN[m.role]||[];
+const may=k=>WEB?k==='shop'||k==='all':boss()||rightsOf(ME()).includes(k);
+const alive=()=>WEB||!!mate(st.me)&&!mate(st.me).off;
+const byMe=()=>WEB?'':st.me;
+function mine(o){
+ const id=ME().id;if(!o||!id)return false;
+ return o.who===id||o.by===id||JOBS.some(([k])=>jobWho(o,k)===id)||db.events.some(e=>e.order===o.id&&e.who===id)||(may('shop')&&['queue','make'].includes(o.status)&&!jobWho(o,'make'));
+}
+const seen=o=>!!o&&(may('all')||mine(o));
+const myO=()=>may('all')?db.orders:db.orders.filter(mine),myE=()=>may('all')?db.events:db.events.filter(e=>e.who===ME().id);
+const myT=()=>boss()?db.tasks:db.tasks.filter(t=>t.who===ME().id),myC=()=>may('all')?db.clients:db.clients.filter(c=>ordersOf(c).some(mine));
+const lead=()=>may('all')&&may('edit');
+// a worker moves only their own stages, and only forward from the order screen
+function stepOk(id,k){const o=ord(id);if(lead())return true;if(!seen(o))return false;return['make','made'].includes(k)?may('shop'):['ship','inst','fin'].includes(k)&&(o.who===ME().id||jobWho(o,'ship')===ME().id||jobWho(o,'inst')===ME().id)}
+const PG={money:()=>may('money'),report:()=>may('money'),stock:()=>may('stock'),docs:()=>may('price')&&may('all'),doc:()=>may('price'),chats:()=>may('chat'),chat:()=>may('chat'),client:()=>may('chat'),shop:()=>may('shop')||may('all'),item:()=>may('edit'),show:()=>may('edit')||may('chat'),order:r=>seen(ord(r.id)),pitem:r=>seen(ord(r.oid)),...Object.fromEntries(['team','access','prices','company','spheres','channels','showcase'].map(k=>[k,boss]))};
+const pageOk=r=>!PG[r.p]||PG[r.p](r);
+const FN={
+ go:(p,a)=>pageOk({p,...a}),tab:k=>pageOk({p:k}),askStatus:stepOk,
+ ...Object.fromEntries(Object.entries({
+  edit:'newOrderSheet createOrder addAny addItem openItem saveItem delItem takeShow paramSheet paramAsk askDelItem clientSheet saveClient eventSheet addEvent delEvent',
+  price:'paySheet takePay openDoc sendDoc printDoc docsSheet',chat:'payAsk sendPay newChat plusSheet noteSheet saveNote delNote cliMenu sendShow',
+  money:'payJobs opSheet addOp delOp',stock:'stockInSheet doStockIn stockOutSheet doStockOut skuSheet addSku skuView saveSku'}).flatMap(([k,l])=>l.split(' ').map(f=>[f,()=>may(k)]))),
+ ...Object.fromEntries('stageSheet setStage shopSheet toShop whoSheet setWho jobSheet saveJob'.split(' ').map(f=>[f,lead])),
+ ...Object.fromEntries('writeOffSheet doWriteOff'.split(' ').map(f=>[f,()=>may('stock')||may('shop')])),
+ ...Object.fromEntries('delOrder mateView mateSheet addMate delMate viewAs inviteSheet flipRight flipAccess resetDemo exportData chSheet chOn chOff showSheet saveShow delShow showSet'.split(' ').map(f=>[f,boss]))};
+// registration runs before there is anybody to check
+const okFn=(f,a)=>!!st.ob||!FN[f]||!!FN[f](...a);
+// the same rule for a button: read the calls written in its handler
+const okCall=s=>[...String(s).matchAll(/\b([A-Za-z]\w*)\(([^()]*)/g)].every(([,f,a])=>okFn(f,f==='go'?[(a.match(/'([^']*)'/)||[])[1],Object.fromEntries([...a.matchAll(/(\w+):'([^']*)'/g)].map(x=>[x[1],x[2]]))]:a.split(',').map(x=>x.trim().replace(/^'|'$/g,''))));
+// what a person may not do is not offered: buttons disappear, rows stay as plain text
+function prune(root){
+ if(!root||st.ob||boss()&&!WEB)return;
+ root.querySelectorAll('[onclick]').forEach(e=>{
+  if(okCall(e.getAttribute('onclick')))return;
+  if(e.matches('.btn,.icon-btn,.act,.link,.pen,.softbtn,.swa,.add')){const p=e.parentNode;e.remove();if(p&&!p.children.length&&p.matches('.btns,.two'))p.remove()}
+  else{e.removeAttribute('onclick');e.classList.add('ro');e.tabIndex=-1;const c=e.lastElementChild;if(c?.matches('svg.ic'))c.remove()}
+ });
+}
+function guardAll(){Object.keys(FN).forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=(...a)=>okFn(n,a)?f(...a):toast('Нет доступа. Его открывает руководитель')})}
+const TABN={today:'Сегодня',cal:'Календарь',shop:'Цех',orders:'Заказы',chats:'Чаты',settings:'Настройки'};
+function tabs(){
+ if(boss())return['today','cal','orders','chats','settings'];
+ const own=may('shop')&&!may('all')&&!may('edit');
+ return[...(own?['shop']:[]),'today','cal',...(own?[]:['orders']),...(may('chat')?['chats']:[]),'settings'];
+}
+
+/* ---------- a worker's own page instead of the workshop settings ---------- */
+const setRow=(fn,tone,ic,t,v='',cls='')=>`<button class="row set" onclick="${fn}"><span class="tile t-${tone}">${I(ic,19)}</span><span class="grow t">${t}</span><span class="fv ${cls}">${v}</span>${I('chev',18)}</button>`;
+const langRow=()=>`<div class="row set"><span class="tile t-teal">${I('globe',19)}</span><span class="grow t">Язык</span>${langSeg()}</div>`;
+const myPay=id=>{const L=db.orders.flatMap(o=>JOBS.filter(([k])=>N(o.jobs?.[k]?.sum)&&jobWho(o,k)===id).map(([k,n])=>({o,n,sum:N(o.jobs[k].sum),paid:o.jobs[k].paid,done:jobDone(o,k)}))),s=a=>a.reduce((x,y)=>x+y.sum,0);const due=L.filter(x=>x.done&&!x.paid),plan=L.filter(x=>!x.done&&!x.paid),paid=L.filter(x=>x.paid).sort((a,b)=>b.paid.localeCompare(a.paid));return{due,plan,paid,dueS:s(due),planS:s(plan),monS:s(paid.filter(x=>x.paid.startsWith(TODAY.slice(0,7))))}};
+PAGES.profile=()=>{
+ const m=ME(),p=myPay(m.id),low=db.stock.filter(s=>s.qty<s.min).length,A=[
+  may('money')&&setRow("go('money')",'green','money','Деньги'),may('money')&&setRow("st.month=TODAY.slice(0,7);go('report')",'teal','report','Отчёт по заказам'),
+  may('stock')&&setRow("st.sc='all';st.sv='left';go('stock')",'orange','stock','Склад',low?`мало: ${low}`:'',low?'warn':''),
+  may('price')&&may('all')&&setRow("go('docs')",'blue','doc','Документы',db.docs.length||''),
+  (may('edit')||may('chat'))&&showItems().length&&setRow("go('show')",'pink','image','Витрина')].filter(Boolean);
+ return`<header class="hd"><h1>Профиль</h1></header>
+ <div class="sec" style="margin-top:12px"><div class="card row" style="padding:14px 16px"><span class="avatar">${ini(m.name)}</span><span class="grow"><span class="t" style="font-size:17px">${esc(m.name)}</span><span class="s">${m.role} · ${esc(db.company.name)}</span></span></div></div>
+ <div class="sec"><div class="card rows">${setRow("go('pay')",'green','coin','Моя оплата',p.dueS?som(p.dueS):'')}${A.join('')}</div></div>
+ <div class="sec"><div class="card rows">${langRow()}${setRow('askOut()','slate','out','Выйти')}</div></div><div class="space"></div>`;
+};
+PAGES.pay=()=>{
+ const p=myPay(ME().id),row=(x,s)=>`<div class="row"><span class="grow"><span class="t">${x.n}</span><span class="s">№${x.o.no} · ${esc(x.o.name)}${s?' · '+s:''}</span></span><span class="num">${nf(x.sum)}</span></div>`,sec=(t,L,f)=>L.length?`<section class="sec"><div class="sec-h"><h2>${t}</h2></div><div class="card rows">${L.map(x=>row(x,f?f(x):'')).join('')}</div></section>`:'';
+ return nav('Моя оплата')+`<div class="sec" style="margin-top:4px"><div class="card profit"><small>К выплате</small><div class="big">${som(p.dueS)}</div><dl class="facts rep"><div><dt>Выплачено в этом месяце</dt><dd>${som(p.monS)}</dd></div><div><dt>Ещё в работе</dt><dd>${som(p.planS)}</dd></div></dl></div></div>${sec('Сделано, ждёт выплаты',p.due)}${sec('В работе',p.plan)}${sec('Выплачено',p.paid.slice(0,12),x=>dLabel(x.paid).toLowerCase())}${p.due.length+p.plan.length+p.paid.length?'':'<div class="sec"><div class="card empty"><b>Пока пусто</b>Здесь появится оплата за ваши этапы.</div></div>'}<div class="space"></div>`;
+};
+PAGES.denied=()=>nav('')+'<div class="sec"><div class="card empty"><b>Этот раздел закрыт</b>Доступ открывает руководитель в разделе «Команда».</div></div>';
+
+/* ---------- the owner opens and closes access ---------- */
+const accState=m=>m.off?['Доступ закрыт','off']:m.seen?[`Заходил ${dLabel(m.seen.slice(0,10)).toLowerCase()}, ${m.seen.slice(11,16)}`,'on']:m.inv?['Приглашение отправлено','']:['Ещё не входил',''];
+PAGES.access=r=>{
+ const m=mate(r.id);if(!m||isLead(m))return PAGES.team();
+ const c=rightsOf(m),[s,k]=accState(m);
+ return nav('Доступ в приложение')+`<div class="sec" style="margin-top:4px"><div class="card row" style="padding:14px 16px"><span class="avatar">${ini(m.name)}</span><span class="grow"><span class="t" style="font-size:17px">${esc(m.name)}</span><span class="s">${m.role}</span></span><span class="acc ${k}">${s}</span></div>
+ ${m.off?`<button class="btn block" style="margin-top:12px" onclick="flipAccess('${m.id}')">Открыть доступ</button><p class="note">Сейчас этот сотрудник не может войти. Его заказы и записи остались на месте.</p>`:`<div class="btns" style="margin-top:12px"><button class="btn" onclick="inviteSheet('${m.id}')">${I('send',19)}Пригласить</button><button class="btn ghost" onclick="viewAs('${m.id}')">${I('eye',19)}Посмотреть</button></div>
+ <div class="dgroup">Что доступно</div><div class="card rows">${RIGHTS.map(([x,l,d])=>`<button class="row" role="switch" aria-checked="${c.includes(x)}" onclick="flipRight('${m.id}','${x}')"><span class="grow"><span class="t">${l}</span><span class="s">${d}</span></span><i class="sww ${c.includes(x)?'on':''}"></i></button>`).join('')}</div><p class="note">Свои записи в календаре, адреса и оплату за работу сотрудник видит всегда.</p>
+ <button class="btn danger block" style="margin-top:14px" onclick="flipAccess('${m.id}')">Закрыть доступ</button>`}</div><div class="space"></div>`;
+};
+function flipRight(id,k){
+ const m=mate(id),was=rightsOf(m),on=!was.includes(k),set=new Set(was);
+ if(on)[k,...(NEEDS[k]||[])].forEach(x=>set.add(x));else{set.delete(k);Object.entries(NEEDS).forEach(([x,n])=>{if(n.includes(k))set.delete(x)})}
+ const w=v=>v?'открыто':'закрыто';
+ yes(`${esc(first(m.name))}: изменить доступ?`,RIGHTS.filter(([x])=>was.includes(x)!==set.has(x)).map(([x,l])=>[l,w(was.includes(x)),w(set.has(x))]),()=>{m.can=RIGHTS.map(x=>x[0]).filter(x=>set.has(x));save();render();toast('Доступ изменён')});
+}
+function flipAccess(id){
+ const m=mate(id);yes(m.off?'Открыть доступ?':'Закрыть доступ?',[[esc(m.name),m.off?'закрыт':'открыт',m.off?'открыт':'закрыт']],()=>{m.off=!m.off;save();render();toast(m.off?'Доступ закрыт':'Доступ открыт')},m.off?'':'Сотрудник сразу выйдет из приложения. Заказы и записи останутся.');
+}
+const staffLink=()=>location.origin+location.pathname+'?staff';
+function inviteSheet(id){
+ const m=mate(id);
+ sheet('Пригласить сотрудника',`<ol class="how"><li>Отправьте ссылку: ${esc(first(m.name))} откроет её на своём телефоне</li><li>Telegram-бот узнает номер ${esc(m.phone||'—')}</li><li>Откроется ваш цех с правами: ${m.role}</li></ol><div class="linkbox"><span id="inv_l">${esc(staffLink().replace(/^https?:\/\//,''))}</span><button class="btn sm ghost" onclick="copyTxt(staffLink())">${I('copy',16)}Скопировать</button></div>${digits(m.phone).length<9?'<p class="warnl">Укажите номер сотрудника: по нему бот узнаёт человека</p>':''}<p class="note">Прототип: на другом телефоне по ссылке откроется пример цеха. Чтобы там появились ваши заказы, нужен сервер.</p>`,`<button class="btn wa block" onclick="sendInvite('${id}')" ${digits(m.phone).length<9?'disabled':''}>${I('wa',20)}Отправить в WhatsApp</button>`);
+}
+function sendInvite(id){
+ const m=mate(id),f=first(m.name);m.inv=stamp();save();closeSheet();render();
+ window.open(waLink(m.phone,say(`${f}, здравствуйте! ${db.company.name} приглашает вас в UstaPro: там ваши заказы и записи. Откройте ссылку и войдите через Telegram: ${staffLink()}`,`${f}, саламатсызбы! ${db.company.name} сизди UstaPro колдонмосуна чакырат: ал жерде сиздин заказдар жана жазуулар бар. Шилтемени ачып, Telegram аркылуу кириңиз: ${staffLink()}`)),'_blank','noopener');toast('Приглашение отправлено');
+}
+// the owner looks at the app with a worker's rights; a strip on top always leads back
+function viewAs(id){arm();closeSheet(true);st.as=id;st.stack=[];st.tab=tabs()[0];st.cwho='all';render(true)}
+function asBack(){const id=st.as;st.as='';st.tab='settings';st.stack=[{p:'team'},{p:'access',id}];render(true)}
+
+/* ---------- signing in and out ---------- */
+const fresh=()=>Object.assign(st,{stack:[],draft:null,draftOrig:null,edit:null,of:'work',oq:'',cq:'',cf:'all',sc:'all',sq:'',cwho:'all',cday:TODAY,cm:TODAY.slice(0,7),as:'',mq:null});
+function askOut(){ask('Выйти?',boss()?'Данные цеха останутся на этом телефоне. Войти снова можно через Telegram.':'Войти снова можно через Telegram со своим номером.',[['Выйти','danger',()=>signOut()],['Отмена','ghost']])}
+function signOut(msg){closeSheet(true);sess.set('');fresh();st.ob={...obInit(),keep:true};render(true);if(msg)toast(msg)}
+function enter(id){
+ const m=mate(id);if(/[?&]staff/.test(location.search))history.replaceState(history.state,'',location.pathname);
+ sess.set(id);m.seen=stamp();save();st.ob=null;fresh();st.tab=tabs()[0];render(true);toast(`Здравствуйте, ${first(m.name)}!`);
+}
+function obStaff(){st.ob.staff=true;obGo('tg')}
+// the number a worker shares decides which workshop and which rights open; here it is picked by hand
+function obPick(){
+ const T=(st.ob.keep?db.team:TEAM0.filter(t=>!t.sp||t.sp==='win')).filter(t=>!isLead(t));
+ sheet('Чей это номер?',`<p class="note" style="margin:0 2px 12px">Для примера выберите, кто входит. В рабочей версии номер приходит из Telegram сам.</p>${T.length?`<div class="card rows">${T.map(t=>`<button class="row" onclick="obShared('${t.id}')"><span class="avatar sm">${ini(t.name)}</span><span class="grow"><span class="t">${esc(t.name)}</span><span class="s">${t.role}${t.phone?' · '+esc(t.phone):''}</span></span>${I('chev',18)}</button>`).join('')}</div>`:'<div class="empty"><b>В команде пока никого нет</b>Руководитель добавляет сотрудников: «Настройки» → «Команда».</div>'}`);
+}
+function obShared(id){
+ closeSheet(true);
+ if(!st.ob.keep){const o=st.ob,b=base();seed({spheres:['win'],prod:b.profile.prod,city:'Ош',ch:b.profile.ch,team:structuredClone(TEAM0.filter(t=>t.id!=='t1'&&(!t.sp||t.sp==='win'))),company:b.company});st.ob={...o,keep:true}}
+ st.ob.pick=id;obBotWait();
+}
+function obBotWait(){st.ob.bot=1;render(true);setTimeout(()=>{if(st.ob?.step==='bot'&&st.ob.bot===1){st.ob.bot=2;render()}},900)}
+const obAsk=()=>{st.ob.pick='';st.ob.bot=0;render(true)};
+
+/* ================= languages ================= */
+// the code and the saved data stay in Russian; Kyrgyz is put on top when text reaches the screen,
+// so switching back and forth never touches orders, stages or categories
+const LKEY='ustapro-lang';
+let LANG=(()=>{try{return localStorage.getItem(LKEY)||(/^ky/i.test(navigator.language||'')?'ky':'ru')}catch(e){return'ru'}})();
+const langSeg=big=>`<div class="lseg" role="group" aria-label="Тилди тандаңыз / Выбор языка">${[['ky',big?'Кыргызча':'Кыр'],['ru',big?'Русский':'Рус']].map(([k,l])=>`<button class="${LANG===k?'on':''}" aria-pressed="${LANG===k}" onclick="setLang('${k}')">${l}</button>`).join('')}</div>`;
+const pairs=s=>new Map(s.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1)]}));
+const KY_UI=pairs(`Сегодня=Бүгүн
+Завтра=Эртең
+Вчера=Кечээ
+Календарь=Календарь
+Заказы=Заказдар
+Чаты=Чаттар
+Настройки=Жөндөөлөр
+Профиль=Профиль
+Цех=Цех
+Разделы=Бөлүмдөр
+Назад=Артка
+Закрыть=Жабуу
+Отмена=Баш тартуу
+Отменить=Баш тартуу
+Подтвердить=Ырастоо
+Сохранить=Сактоо
+Изменить=Өзгөртүү
+Удалить=Өчүрүү
+Добавить=Кошуу
+Отправить=Жөнөтүү
+Убрать=Алып салуу
+Создать=Түзүү
+Назначить=Дайындоо
+Выполнено=Аткарылды
+Позвонить=Чалуу
+Напомнить=Эскертүү
+Маршрут=Маршрут
+Открыть=Ачуу
+Понятно=Түшүнүктүү
+Сохранено=Сакталды
+Изменено=Өзгөртүлдү
+Ничего не изменилось=Эч нерсе өзгөргөн жок
+Больше=Көбүрөөк
+Меньше=Азыраак
+Да=Ооба
+Нет=Жок
+Раньше=Мурунку
+Позже=Кийинки
+не указано=көрсөтүлгөн эмес
+Загрузка=Жүктөлүүдө
+В работе=Иште
+Производство=Өндүрүш
+Готовые=Даярлар
+Заявка=Кайрылуу
+Замер=Өлчөө
+Расчёт=Эсептөө
+Ждём ответ=Жооп күтүлүүдө
+В очереди=Кезекте
+В производстве=Даярдалууда
+Готов к установке=Орнотууга даяр
+Доставка=Жеткирүү
+Монтаж=Орнотуу
+Установлено=Орнотулду
+Изготовление=Даярдоо
+Изготовлено=Даяр болду
+Доставка и монтаж=Жеткирүү жана орнотуу
+Встреча=Жолугушуу
+Замеры=Өлчөөлөр
+Монтажи=Орнотуулар
+Свободные дни=Бош күндөр
+Замеры за месяц=Айдагы өлчөөлөр
+Монтажи за месяц=Айдагы орнотуулар
+Новый заказ=Жаңы заказ
+Записать=Жазуу
+Сегодня выездов нет=Бүгүн чыгуу жок
+Запишите замер, монтаж или доставку.=Өлчөө, орнотуу же жеткирүүнү жазып коюңуз.
+Здесь появятся ваши записи.=Бул жерде сиздин жазууларыңыз чыгат.
+записей нет=жазуу жок
+Задачи=Тапшырмалар
+Требует внимания=Көңүл буруңуз
+Клиенты ждут ответа=Кардарлар жооп күтүп жатат
+Ждём оплату=Төлөм күтүлүүдө
+Просрочено в цеху=Цехте мөөнөтү өттү
+Можно записать на монтаж=Орнотууга жазса болот
+Заканчивается на складе=Кампада аз калды
+Новые заказы в цеху=Цехте жаңы заказдар
+Прибыль=Пайда
+Маржа=Маржа
+с дохода=кирешеден
+Пришло=Түштү
+Ушло=Чыкты
+Заказы по этапам=Заказдар этап боюнча
+Открыть «Деньги»=«Акчаны» ачуу
+К прошлому месяцу=Өткөн айга салыштырмалуу
+Без заказа=Заказсыз
+Когда=Качан
+Адрес=Дарек
+Едет=Барат
+Заметка=Эскертме
+Запись выполнена?=Жазуу аткарылдыбы?
+Да, выполнена=Ооба, аткарылды
+Запись отмечена выполненной=Жазуу аткарылды деп белгиленди
+Предыдущий месяц=Мурунку ай
+Следующий месяц=Кийинки ай
+Вся бригада=Бүт бригада
+Нажмите на день, чтобы записать клиента.=Кардарды жазуу үчүн күндү басыңыз.
+Свободных дней нет=Бош күн жок
+Этот месяц уже прошёл.=Бул ай өтүп кетти.
+На каждый день есть записи.=Ар бир күнгө жазуу бар.
+В этом месяце пусто=Бул айда жазуу жок
+Выберите день в календаре, чтобы записать.=Жазуу үчүн календардан күндү тандаңыз.
+В этот день записей не было.=Бул күнү жазуу болгон эмес.
+Остальное время=Калган убакыт
+Весь день=Күнү бою
+Свободно=Бош
+Чьи записи показать=Кимдин жазуулары көрсөтүлсүн
+Все заказы цеха=Цехтин бардык заказдары
+Ваши заказы=Сиздин заказдар
+Новый=Жаңы
+Имя, телефон или номер=Аты, телефону же номери
+Поиск заказов=Заказ издөө
+Изделий пока нет=Буюмдар азырынча жок
+Ждёт замера=Өлчөөнү күтүүдө
+отправили сегодня=бүгүн жөнөтүлдү
+Мастер не назначен=Уста дайындалган эмес
+В цех=Цехке
+Чат=Чат
+Ничего не нашли=Эч нерсе табылган жок
+Попробуйте другое имя или номер.=Башка ат же номер менен издеп көрүңүз.
+Попробуйте другое имя или слово.=Башка ат же сөз менен издеп көрүңүз.
+Экран цеха=Цехтин экраны
+Мастер видит заказы без цен=Уста заказдарды баасыз көрөт
+Пока ничего не установлено=Азырынча эч нерсе орнотулган жок
+Добавить изделие=Буюм кошуу
+Записать на замер=Өлчөөгө жазуу
+Отправить цену=Бааны жөнөтүү
+В производство=Өндүрүшкө
+Отправить на производство=Өндүрүшкө жөнөтүү
+Предоплата=Алдын ала төлөм
+Цех принял=Цех кабыл алды
+Списать материал=Материалды эсептен чыгаруу
+Передать в доставку=Жеткирүүгө берүү
+Записать монтаж=Орнотууну жазуу
+В доставку=Жеткирүүгө
+Начать монтаж=Орнотууну баштоо
+Оплата=Төлөм
+Отправить акт=Акты жөнөтүү
+Выбрать с витрины=Витринадан тандоо
+Этап заказа=Заказдын этабы
+Принять заказ в работу?=Заказ ишке алынсынбы?
+Заказ изготовлен?=Заказ даяр болдубу?
+Передать в доставку?=Жеткирүүгө берилсинби?
+Начать монтаж?=Орнотуу башталсынбы?
+Заказ установлен?=Заказ орнотулдубу?
+Изменить этап заказа?=Заказдын этабы өзгөрсүнбү?
+Заказ попадёт в отчёт.=Заказ отчётко кирет.
+Сначала добавьте изделия в заказ=Адегенде заказга буюм кошуңуз
+Предоплаты по заказу ещё нет=Бул заказ боюнча алдын ала төлөм жок
+Материала на складе хватает=Кампада материал жетиштүү
+Мастер в цеху=Цехтеги уста
+Срок готовности=Даяр болуу мөөнөтү
+Оплата мастеру, сом=Устага төлөм, сом
+Оплата мастеру=Устага төлөм
+Можно позже=Кийин толтурсаңыз болот
+Комментарий для цеха=Цех үчүн комментарий
+Что важно учесть=Эмнеге көңүл буруу керек
+Отправить в цех=Цехке жөнөтүү
+Отправить на производство?=Өндүрүшкө жөнөтүлсүнбү?
+Заказ=Заказ
+Мастер=Уста
+Срок=Мөөнөтү
+Изделий=Буюм
+Цена заказа закрепится и не изменится вместе с прайсом.=Заказдын баасы бекитилет, баалар тизмеси өзгөрсө да ошол бойдон калат.
+Без срока=Мөөнөтсүз
+Принять в работу=Ишке алуу
+Ждёт установки=Орнотууну күтүүдө
+Новых заказов нет=Жаңы заказ жок
+Примите заказ из очереди=Кезектен заказ алыңыз
+Пока пусто=Азырынча бош
+Открыть на компьютере=Компьютерде ачуу
+Цех на компьютере=Цех компьютерде
+Поставьте компьютер или планшет в цеху. Мастер видит размеры и срок, но не видит цены. Когда он принимает заказ, это сразу видно у вас.=Цехке компьютер же планшет коюңуз. Уста өлчөмдөрдү жана мөөнөттү көрөт, бирок бааны көрбөйт. Ал заказды алганда, сизге дароо көрүнөт.
+Открыть веб-версию=Веб-версияны ачуу
+Прототип: обмен работает между окнами одного браузера. Для разных устройств нужен сервер.=Прототип: алмашуу бир браузердин терезелеринин ортосунда иштейт. Башка түзмөктөр үчүн сервер керек.
+Размер=Өлчөмү
+Сколько=Саны
+Материал=Материал
+Место=Орду
+Не назначен=Дайындалган эмес
+сделано=жасалды
+выплачено=төлөндү
+к выплате=төлөнө турган
+оплата=төлөм
+Кто отвечает=Ким жооптуу
+Записать в календарь=Календарга жазуу
+Отвечает=Жооптуу
+Комментарий=Комментарий
+не указан=көрсөтүлгөн эмес
+Изменить клиента=Кардарды өзгөртүү
+Цех ещё не принял заказ=Цех заказды али ала элек
+Изготовлен, можно везти и ставить=Даяр, алып барып орнотсо болот
+Новое сообщение=Жаңы билдирүү
+Итого=Жыйынтыгы
+Добавьте после замера — цена посчитается по прайсу.=Өлчөөдөн кийин кошуңуз — баа тизме боюнча эсептелет.
+Они появятся после замера.=Алар өлчөөдөн кийин чыгат.
+Ведёт заказ=Заказды алып барат
+оплачено=төлөндү
+Оплачено=Төлөндү
+Сумма заказа=Заказдын суммасы
+Остаток=Калдык
+Принять=Кабыл алуу
+Отправить QR=QR жөнөтүү
+Материалы=Материалдар
+Мастерам=Усталарга
+Остаётся=Калат
+Осталось=Калды
+Материалы, оплата мастерам и остаток=Материалдар, усталарга төлөм жана калдык
+Материалы по расчёту=Эсеп боюнча материалдар
+По списанным материалам.=Эсептен чыгарылган материалдар боюнча.
+Материал ещё не списан, расход посчитан по размерам.=Материал али эсептен чыга элек, чыгым өлчөмдөр боюнча эсептелди.
+Аренда не вычтена.=Ижара алынган жок.
+Списать материалы=Материалдарды эсептен чыгаруу
+Расчёт появится, когда добавите изделия.=Буюм кошкондо эсеп чыгат.
+Телефон=Телефон
+Откуда=Кайдан
+Сфера=Тармак
+История=Тарыхы
+Удалить заказ=Заказды өчүрүү
+Этапы и мастера=Этаптар жана усталар
+Оплата клиента=Кардардын төлөмү
+оплачен=төлөндү
+Документы=Документтер
+Материалы и прибыль=Материалдар жана пайда
+О заказе=Заказ жөнүндө
+Отчёт по заказам=Заказдар боюнча отчёт
+Установленных заказов нет=Орнотулган заказ жок
+Сюда попадает каждый заказ после этапа «Установлено».=«Орнотулду» этабынан кийин ар бир заказ ушул жерге түшөт.
+Осталось после материалов и мастеров=Материал жана усталардан кийин калды
+Куда ушла сумма заказов=Заказдардын суммасы кайда кетти
+Сумма заказов=Заказдардын суммасы
+Удалить изделие=Буюмду өчүрүү
+Чтобы изменить, удерживайте строку или нажмите карандаш=Өзгөртүү үчүн сапты басып туруңуз же карандашты басыңыз
+Удерживайте строку или нажмите карандаш=Сапты басып туруңуз же карандашты басыңыз
+Минимум 200 мм=Эң азы 200 мм
+Заполните значение=Маанини жазыңыз
+Заказ уже в цеху. Мастер увидит изменение на своём экране.=Заказ цехте. Уста өзгөрүүнү өз экранынан көрөт.
+Изделие уже изготовлено. Проверьте, нужно ли менять.=Буюм даяр болуп калган. Өзгөртүү керекпи, текшериңиз.
+Удалить изделие?=Буюм өчүрүлсүнбү?
+Изделие удалено=Буюм өчүрүлдү
+Размеры=Өлчөмдөр
+Ширина=Туурасы
+Высота=Бийиктиги
+Глубина=Тереңдиги
+Количество=Саны
+Кол-во=Саны
+Название и монтаж=Аталышы жана орнотуу
+Название=Аталышы
+Где стоит=Кайда турат
+Монтаж за 1 шт.=1 даанасын орнотуу
+Устройство=Түзүлүшү
+Вид=Түрү
+Двери=Эшиктер
+Ящики=Суурмалар
+Полки=Текчелер
+Корпус=Корпус
+Фасады=Фасаддар
+Карниз=Карниз
+Ткань и вид=Кездеме жана түрү
+Ткань=Кездеме
+Ламели=Ламелдер
+Тюль=Тюль
+Управление и крепление=Башкаруу жана бекитүү
+Управление=Башкаруу
+Крепление=Бекитүү
+Профиль и цвет=Профиль жана түсү
+Толщина профиля=Профилдин калыңдыгы
+Цвет=Түсү
+Створки=Створкалар
+Сколько створок=Канча створка
+Стекло и форма=Айнек жана форма
+Заполнение=Толтуруу
+Высота панели=Панелдин бийиктиги
+Стеклопакет=Стеклопакет
+Форма=Формасы
+Верхняя фрамуга=Үстүнкү фрамуга
+Высота фрамуги=Фрамуганын бийиктиги
+Открывание фрамуги=Фрамуганын ачылышы
+Ручка=Тутка
+Ручки=Туткалар
+Корпус и фасады=Корпус жана фасаддар
+Двери-купе=Купе эшиктер
+С тюлем=Тюль менен
+Пульт в комплекте, питание от розетки 220 В рядом с карнизом.=Пульт комплектте, карниздин жанында 220 В розетка керек.
+Вид из помещения. Ширина створок — в миллиметрах, слева направо.=Бөлмөнүн ичинен көрүнүш. Створкалардын туурасы миллиметр менен, солдон оңго.
+Заполнение и стеклопакет=Толтуруу жана стеклопакет
+Форма и фрамуга=Форма жана фрамуга
+Открывание=Ачылышы
+Зал, 2 этаж=Зал, 2-кабат
+Эскиз для согласования с клиентом, не производственный чертёж.=Кардар менен макулдашуу үчүн эскиз, өндүрүш чиймеси эмес.
+В заказ=Заказга
+Ширина, мм=Туурасы, мм
+Высота, мм=Бийиктиги, мм
+Глубина, мм=Тереңдиги, мм
+Карниз, мм=Карниз, мм
+Высота нижней панели, мм=Ылдыйкы панелдин бийиктиги, мм
+Высота фрамуги, мм=Фрамуганын бийиктиги, мм
+Монтаж за 1 шт., сом=1 даанасын орнотуу, сом
+Добавить изделие в заказ?=Буюм заказга кошулсунбу?
+Сохранить изменения?=Өзгөрүүлөр сакталсынбы?
+Добавить в заказ=Заказга кошуу
+Выйти без сохранения=Сактабай чыгуу
+Остаться=Калуу
+Закрыть без сохранения?=Сактабай жабылсынбы?
+Закрыть без сохранения=Сактабай жабуу
+В форме есть изменения. Если закрыть её, они пропадут.=Формада өзгөрүүлөр бар. Жапсаңыз, алар жоголот.
+Вернуться к форме=Формага кайтуу
+Вы изменили сферы работы. Без сохранения останутся прежние.=Иш тармактарын өзгөрттүңүз. Сактабасаңыз, мурункусу калат.
+Вы изменили цены. Без сохранения расчёты останутся по старому прайсу.=Бааларды өзгөрттүңүз. Сактабасаңыз, эсеп эски баа боюнча калат.
+Вы изменили реквизиты. Без сохранения в документах останутся старые.=Реквизиттерди өзгөрттүңүз. Сактабасаңыз, документтерде эскиси калат.
+Есть несохранённые изменения=Сакталбаган өзгөрүүлөр бар
+Изменений нет=Өзгөрүү жок
+Изменить прайс?=Баалар өзгөрсүнбү?
+Заказы в производстве и готовые сохранят свою цену.=Өндүрүштөгү жана даяр заказдар өз баасында калат.
+Прайс-лист сохранён=Баалар сакталды
+Реквизиты сохранены=Реквизиттер сакталды
+Укажите название цеха=Цехтин аталышын жазыңыз
+Дайте изделию название=Буюмга ат бериңиз
+Проверьте размеры: минимум 200 мм=Өлчөмдөрдү текшериңиз: эң азы 200 мм
+Добавлено в заказ=Заказга кошулду
+Изделие сохранено=Буюм сакталды
+этап «Расчёт»=«Эсептөө» этабы
+Коммерческое предложение=Коммерциялык сунуш
+Накладная=Накладная
+Акт выполненных работ=Аткарылган иштердин актысы
+Акт=Акт
+Предложение=Сунуш
+отправлен=жөнөтүлдү
+отправлена=жөнөтүлдү
+отправлено=жөнөтүлдү
+черновик=каралама
+Черновик:=Каралама:
+Ответственный=Жооптуу адам
+Кто ведёт заказ?=Заказды ким алып барат?
+Заказ удалён=Заказ өчүрүлдү
+Клиент *=Кардар *
+Клиент=Кардар
+Имя или название=Аты же аталышы
+Телефон для WhatsApp=WhatsApp үчүн телефон
+Адрес объекта=Объекттин дареги
+Город, улица, дом=Шаар, көчө, үй
+Что делаем=Эмне жасайбыз
+Откуда клиент=Кардар кайдан келди
+Сразу записать на замер=Дароо өлчөөгө жазуу
+Дата=Күнү
+Время=Убактысы
+Создать заказ=Заказ түзүү
+Укажите имя клиента=Кардардын атын жазыңыз
+Принять заказ?=Заказ кабыл алынсынбы?
+пока без записи=азырынча жазуусуз
+Имя=Аты
+Заметки=Эскертмелер
+Имя не может быть пустым=Аты бош болбошу керек
+Сумма, сом=Сумма, сом
+Сумма=Сумма
+Способ=Жолу
+Наличные=Накталай
+Перевод на карту=Картага которуу
+На расчётный счёт=Эсептик эсепке
+Необязательно=Милдеттүү эмес
+Отправить клиенту подтверждение в WhatsApp=Кардарга WhatsApp аркылуу ырастоо жөнөтүү
+Принять оплату=Төлөмдү кабыл алуу
+Принять оплату?=Төлөм кабыл алынсынбы?
+Введите сумму=Сумманы жазыңыз
+Расход посчитан по размерам изделий с запасом на обрезку. Поправьте количество, если нужно.=Чыгым буюмдардын өлчөмү боюнча, кесүүгө запасы менен эсептелди. Керек болсо санын оңдоңуз.
+Всё уже списано=Баары эсептен чыккан
+Материалы по изделиям этого заказа уже сняты со склада. Для дополнительного расхода используйте «Списание» на складе.=Бул заказдын материалдары кампадан чыгарылган. Кошумча чыгым үчүн кампадагы «Чыгымды» колдонуңуз.
+Списать со склада=Кампадан чыгаруу
+Ничего не выбрано=Эч нерсе тандалган жок
+Все=Баары
+Непрочитанные=Окула электер
+Архив=Архив
+Имя, телефон или текст=Аты, телефону же текст
+Поиск по чатам=Чаттардан издөө
+Ещё не подключён=Али кошула элек
+Подключить=Кошуу
+Всем ответили=Баарына жооп берилди
+Чатов пока нет=Чаттар азырынча жок
+Здесь появятся сообщения клиентов.=Бул жерде кардарлардын билдирүүлөрү чыгат.
+Вы:=Сиз:
+Напишите первым=Биринчи жазыңыз
+Открепить=Бошотуу
+Закрепить=Бекитүү
+Вернуть=Кайтаруу
+В архив=Архивге
+Чат закреплён=Чат бекитилди
+Чат откреплён=Чат бошотулду
+Чат в архиве=Чат архивде
+Чат возвращён=Чат кайтарылды
+Новый чат=Жаңы чат
+Открыть чат=Чатты ачуу
+Напишите имя=Атын жазыңыз
+Введите номер полностью=Номерди толук жазыңыз
+Этот клиент уже есть=Бул кардар буга чейин бар
+Пример=Үлгү
+Фото=Сүрөт
+QR для оплаты=Төлөм үчүн QR
+Сообщений пока нет=Билдирүүлөр азырынча жок
+Поиск в переписке=Жазышуудан издөө
+Закрыть поиск=Издөөнү жабуу
+Сообщение=Билдирүү
+Добавить в ответ=Жоопко кошуу
+нет=жок
+Витрина=Витрина
+Оплата, QR=Төлөм, QR
+Задача=Тапшырма
+Запись=Жазуу
+Готовые ответы=Даяр жооптор
+Позвать на замер=Өлчөөгө чакыруу
+Спросить размеры=Өлчөмдөрдү суроо
+Расчёт готов=Эсеп даяр
+Спросить решение=Чечимин суроо
+Заказ в работе=Заказ иште
+Напомнить о визите=Баруу жөнүндө эскертүү
+Напомнить об оплате=Төлөм жөнүндө эскертүү
+Поблагодарить=Рахмат айтуу
+В браузере закончилось место. Удалите лишние фото=Браузерде орун калбады. Ашыкча сүрөттөрдү өчүрүңүз
+В браузере закончилось место. Уберите лишние фото=Браузерде орун калбады. Ашыкча сүрөттөрдү алып салыңыз
+В браузере закончилось место=Браузерде орун калбады
+Фото добавлено=Сүрөт кошулду
+В WhatsApp=WhatsApp'ка
+Не получилось открыть фото. Выберите JPG или PNG=Сүрөт ачылган жок. JPG же PNG тандаңыз
+Телефон не дал отправить фото=Телефон сүрөттү жөнөтүүгө уруксат берген жок
+Реквизиты для оплаты=Төлөм үчүн реквизиттер
+Заменить QR=QR алмаштыруу
+Загрузить свой QR=Өз QR кодуңузду жүктөө
+Загрузить QR=QR жүктөө
+QR из приложения банка=Банк колдонмосундагы QR
+Можно не указывать=Жазбасаңыз да болот
+Куда переводить=Кайда которуу керек
+Номер телефона или карты, банк=Телефон же карта номери, банк
+Отправить в чат=Чатка жөнөтүү
+Не получилось открыть картинку=Сүрөт ачылган жок
+Напишите, куда переводить=Кайда которуу керектигин жазыңыз
+Документов пока нет=Документтер азырынча жок
+Создайте заказ и добавьте изделия. Предложение, накладная и акт заполнятся сами.=Заказ түзүп, буюм кошуңуз. Сунуш, накладная жана акт өзү толтурулат.
+Видите только вы и команда=Сиз жана команда гана көрөт
+Например: звонить после 18:00=Мисалы: 18:00дөн кийин чалуу
+Удалить заметку=Эскертмени өчүрүү
+Напишите заметку=Эскертме жазыңыз
+Заметка сохранена=Эскертме сакталды
+Удалить заметку?=Эскертме өчүрүлсүнбү?
+Заметка удалена=Эскертме өчүрүлдү
+Что сделать=Эмне кылуу керек
+Например: привезти образцы=Мисалы: үлгүлөрдү алып баруу
+Кто=Ким
+Удалить задачу=Тапшырманы өчүрүү
+Напишите, что сделать=Эмне кылуу керектигин жазыңыз
+Удалить задачу?=Тапшырма өчүрүлсүнбү?
+Задача удалена=Тапшырма өчүрүлдү
+Задача выполнена=Тапшырма аткарылды
+Действия с клиентом=Кардар менен аракеттер
+в архиве=архивде
+Заказов пока нет=Заказдар азырынча жок
+Создайте первый, имя и телефон подставятся сами.=Биринчисин түзүңүз, аты менен телефону өзү коюлат.
+Предложения, накладные и акты появятся здесь.=Сунуштар, накладнойлор жана актылар ушул жерде чыгат.
+Открыть фото=Сүрөттү ачуу
+Удалить фото=Сүрөттү өчүрүү
+Удалить фото?=Сүрөт өчүрүлсүнбү?
+Оно пропадёт из профиля и из переписки.=Ал профилден да, жазышуудан да жоголот.
+Фото удалено=Сүрөт өчүрүлдү
+Изменить контакты=Байланышты өзгөртүү
+Изменить контакты?=Байланыш өзгөрсүнбү?
+Открепить чат=Чатты бошотуу
+Закрепить чат=Чатты бекитүү
+Вернуть из архива=Архивден кайтаруу
+Убрать чат в архив=Чатты архивге салуу
+Контакты=Байланыш
+Кому отправить=Кимге жөнөтүлсүн
+Другому человеку=Башка адамга
+Фото через WhatsApp, Telegram или Instagram=Сүрөт WhatsApp, Telegram же Instagram аркылуу
+Клиентов пока нет. Создайте заказ, и фото можно будет отправить в чат.=Кардарлар азырынча жок. Заказ түзсөңүз, сүрөттү чатка жөнөтсө болот.
+Исполнитель=Аткаруучу
+Поставщик=Жеткирүүчү
+От кого=Кимден
+Заказчик=Заказчы
+Покупатель=Сатып алуучу
+Основание=Негизи
+Наименование=Аталышы
+Цена=Баасы
+Кол.=Саны
+К оплате:=Төлөнө турган:
+Итого:=Жыйынтыгы:
+Работы выполнены полностью и в срок. Заказчик претензий по объёму, качеству и срокам не имеет.=Иштер толук жана өз убагында аткарылды. Заказчынын көлөмү, сапаты жана мөөнөтү боюнча дооматы жок.
+Печать или PDF=Басып чыгаруу же PDF
+Отправить ещё раз=Кайра жөнөтүү
+Отправить клиенту=Кардарга жөнөтүү
+Отправлено, ждём ответ клиента=Жөнөтүлдү, кардардын жообун күтөбүз
+Документ отправлен=Документ жөнөтүлдү
+Склад=Кампа
+Новая позиция=Жаңы позиция
+Приход=Кирим
+Списание=Чыгым
+Списать=Чыгаруу
+Докупить для заказов=Заказдар үчүн сатып алуу
+Остатки=Калдыктар
+Движение=Кыймыл
+Найти материал=Материал издөө
+Поиск по складу=Кампадан издөө
+Мало=Аз
+Стоимость остатков=Калдыктардын наркы
+позиций=позиция
+Стоимость остатков по категориям=Калдыктардын наркы категория боюнча
+Движений ещё не было=Кыймыл боло элек
+Движений ещё не было.=Кыймыл боло элек.
+Здесь появятся приходы и списания.=Бул жерде кирим менен чыгым чыгат.
+Ничего не найдено=Эч нерсе табылган жок
+Новую позицию можно добавить плюсом вверху.=Жаңы позицияны жогорудагы плюс менен кошсо болот.
+На сумму=Суммасы
+Минимальный остаток=Эң аз калдык
+Сохранить минимум и цену=Минимум менен бааны сактоо
+Последние движения=Акыркы кыймылдар
+Минимум=Минимум
+Приход на склад=Кампага кирим
+Цена за ед., сом=Бирдиктин баасы, сом
+Например, «ПластПрофиль»=Мисалы, «ПластПрофиль»
+Записать расход в кассу=Чыгымды кассага жазуу
+Оприходовать=Киримге алуу
+Укажите количество=Санын жазыңыз
+Списание со склада=Кампадан чыгым
+На какой заказ=Кайсы заказга
+Без заказа — брак, образцы, хознужды=Заказсыз — брак, үлгүлөр, чарба муктаждыгы
+На складе меньше=Кампада азыраак
+Всё равно списать=Баары бир чыгаруу
+Например, Уплотнитель EPDM=Мисалы, EPDM тыгыздагыч
+Категория=Категория
+Единица=Бирдик
+Добавить на склад=Кампага кошуу
+Введите название=Аталышын жазыңыз
+Позиция добавлена=Позиция кошулду
+Деньги=Акча
+Новая запись=Жаңы жазуу
+Доходов пока нет=Киреше азырынча жок
+Доходы=Кирешелер
+Расходы=Чыгашалар
+Доход=Киреше
+Расход=Чыгаша
+За полгода=Жарым жыл
+Куда ушли деньги=Акча кайда кетти
+Расходы по категориям=Чыгашалар категория боюнча
+Доходы и Расходы по месяцам=Айлар боюнча кирешелер жана чыгашалар
+Клиенты должны=Кардарлардын карызы
+Напомнить об оплате в WhatsApp=WhatsApp аркылуу төлөм жөнүндө эскертүү
+Напомнить в WhatsApp=WhatsApp аркылуу эскертүү
+Операции=Операциялар
+В этом месяце операций нет=Бул айда операция жок
+Записывайте оплаты, закупки и зарплаты — прибыль посчитается сама.=Төлөмдөрдү, сатып алууларды жана айлыктарды жазыңыз — пайда өзү эсептелет.
+Не связано с заказом=Заказга байланышпаган
+Записать доход=Кирешени жазуу
+Записать расход=Чыгашаны жазуу
+Удалить запись=Жазууну өчүрүү
+Удалить запись?=Жазуу өчүрүлсүнбү?
+Запись удалена=Жазуу өчүрүлдү
+Запись сохранена=Жазуу сакталды
+Изменить запись в кассе?=Кассадагы жазуу өзгөрсүнбү?
+Изменить запись?=Жазуу өзгөрсүнбү?
+Оплата заказа=Заказдын төлөмү
+Прочий доход=Башка киреше
+Зарплата=Айлык
+Аренда=Ижара
+Транспорт=Транспорт
+Коммунальные=Коммуналдык
+Инструмент=Шайман
+Прочее=Башка
+Что=Эмне
+Длится=Узактыгы
+день=күнү бою
+Кто едет=Ким барат
+Например, взять лестницу=Мисалы, шаты алуу
+Сообщить клиенту новое время в WhatsApp=Кардарга жаңы убакытты WhatsApp аркылуу билдирүү
+Сразу отправить клиенту подтверждение в WhatsApp=Кардарга дароо WhatsApp аркылуу ырастоо жөнөтүү
+Клиента ещё нет? Создать заказ=Кардар али жокпу? Заказ түзүңүз
+Выберите заказ=Заказды тандаңыз
+да=ооба
+Каналы=Каналдар
+не подключены=кошулган эмес
+Команда=Команда
+Сферы работы=Иш тармактары
+Прайс-лист=Баалар
+Реквизиты=Реквизиттер
+не заполнены=толтурулган эмес
+Скачать копию данных=Маалыматтын көчүрмөсүн жүктөп алуу
+Начать заново=Кайра баштоо
+Прототип. Данные хранятся только в этом браузере.=Прототип. Маалымат ушул браузерде гана сакталат.
+Файл сохранён=Файл сакталды
+Выйти=Чыгуу
+Язык=Тил
+Добавить сотрудника=Кызматкер кошуу
+Выезды на 7 дней=7 күнгө чыгуулар
+сегодня свободен=бүгүн бош
+Нажмите на сотрудника, чтобы открыть ему вход и выбрать, что он видит.=Кирүү укугун ачып, эмнени көрөрүн тандоо үчүн кызматкерди басыңыз.
+К выплате=Төлөнө турган
+Ближайшие выезды=Жакынкы чыгуулар
+Записей нет.=Жазуу жок.
+Убрать из команды=Командадан чыгаруу
+Убрать из команды?=Командадан чыгарылсынбы?
+Владельца цеха убрать нельзя=Цехтин ээсин чыгарууга болбойт
+Сотрудник убран=Кызматкер чыгарылды
+Сотрудник=Кызматкер
+Новый сотрудник=Жаңы кызматкер
+Имя и фамилия=Аты-жөнү
+Роль=Ролу
+Добавить в команду=Командага кошуу
+Введите имя=Атын жазыңыз
+Изменить сотрудника?=Кызматкер өзгөрсүнбү?
+Руководитель видит и меняет всё.=Жетекчи баарын көрөт жана өзгөртөт.
+Доступ станет таким, как обычно у этой роли.=Укуктар бул ролдун кадимкисиндей болот.
+Руководитель=Жетекчи
+Менеджер=Менеджер
+Замерщик=Өлчөөчү
+Монтажник=Орнотуучу
+Сборщик в цеху=Цехтеги жыйноочу
+Швея=Тигүүчү
+Бухгалтер=Бухгалтер
+Откройте заказ и выпишите накладную или КП.=Заказды ачып, накладная же сунуш түзүңүз.
+Себестоимость м²=Өздүк наркы, м²
+Наценка, %=Үстөк, %
+Клиенту=Кардарга
+Окна и двери, сом за м²=Терезе жана эшик, сом/м²
+Доплата за цвет, сом за м²=Түс үчүн кошумча, сом/м²
+Стеклопакет, сом за м²=Стеклопакет, сом/м²
+Толщина профиля ПВХ, сом за м²=ПВХ профилдин калыңдыгы, сом/м²
+Открывание, сом за створку=Ачылышы, сом/створка
+Ручки, сом за штуку=Туткалар, сом/даана
+Мебель, сом=Эмерек, сом
+Распашная дверь, фурнитура=Ачылма эшик, фурнитура
+Дверь-купе с системой=Купе эшик, системасы менен
+Ящик с направляющими=Суурма, багыттоочулары менен
+Ткани и ламели, сом за м²=Кездеме жана ламелдер, сом/м²
+Механизм или карниз, сом за м ширины=Механизм же карниз, туурасынын метрине сом
+Пошив штор=Парда тигүү
+Управление, сом за штуку=Башкаруу, сом/даана
+Новые цены начнут действовать после «Сохранить». Себестоимость клиент не видит — в КП и накладной только итоговая цена.=Жаңы баалар «Сактоодон» кийин иштейт. Өздүк наркын кардар көрбөйт — сунушта жана накладнойдо акыркы баа гана болот.
+Название цеха=Цехтин аталышы
+ИНН=ИНН
+Банк и БИК=Банк жана БИК
+Расчётный счёт=Эсептик эсеп
+Куда переводить: телефон или карта, банк=Кайда которуу: телефон же карта, банк
+Эти данные подставляются в шапку накладной и коммерческого предложения.=Бул маалымат накладнойдун жана сунуштун башына коюлат.
+Новые заказы, расчёт изделий, прайс и склад показывают только отмеченное.=Жаңы заказдар, эсептөө, баалар жана кампа белгиленгендерди гана көрсөтөт.
+Нужна хотя бы одна сфера=Жок дегенде бир тармак керек
+Оставьте хотя бы один вид изделий=Жок дегенде бир буюм түрүн калтырыңыз
+Убрать и сохранить=Алып салып, сактоо
+Сферы работы сохранены=Иш тармактары сакталды
+Окна и двери=Терезе жана эшик
+ПВХ и алюминий, витрины, входные группы=ПВХ жана алюминий, витриналар, кире бериштер
+Мебель=Эмерек
+Кухни, шкафы-купе, распашные шкафы, тумбы=Ашканалар, шкаф-купелер, ачылма шкафтар, тумбалар
+Шторы и жалюзи=Парда жана жалюзи
+Рулонные, день-ночь, плиссе, римские, электрокарнизы=Рулондук, күн-түн, плиссе, рим пардалары, электр карниздер
+Окна ПВХ=ПВХ терезелер
+Алюминий, витрины=Алюминий, витриналар
+Кухни=Ашканалар
+Шкафы-купе=Шкаф-купелер
+Распашные шкафы=Ачылма шкафтар
+Тумбы=Тумбалар
+Рулонные=Рулондук
+День-ночь=Күн-түн
+Плиссе=Плиссе
+Римские=Рим пардалары
+Шторы и тюль=Парда жана тюль
+Вертикальные жалюзи=Тик жалюзи
+Горизонтальные жалюзи=Туурасынан жалюзи
+Рулонная=Рулондук
+Римская=Рим пардасы
+Шторы на карнизе=Карниздеги парда
+Вручную=Кол менен
+Электрокарниз с пультом=Пульттуу электр карниз
+Цепочка=Чынжыр
+Пружина, без шнура=Пружина, жипсиз
+Электропривод с пультом=Пульттуу электр кыймылдаткыч
+На стену=Дубалга
+К потолку=Шыпка
+В проём=Оюкка
+На створку=Створкага
+Сайт и 2ГИС=Сайт жана 2ГИС
+Звонок=Чалуу
+Пришёл сам=Өзү келди
+Переписка, напоминания и накладные=Жазышуу, эскертүүлөр жана накладнойлор
+Заявки из Direct и комментариев=Direct жана комментарийлерден кайрылуулар
+Бот цеха принимает заявки=Цехтин боту кайрылууларды кабыл алат
+Ссылка на заявку=Кайрылуу шилтемеси
+Для 2ГИС, шапки профиля и визитки=2ГИС, профиль жана визитка үчүн
+Стеклопакеты=Стеклопакеттер
+ЛДСП и МДФ=ЛДСП жана МДФ
+Кромка=Кромка
+Ткани=Кездемелер
+Механизмы=Механизмдер
+Фурнитура=Фурнитура
+Расходники=Чыгымдалуучулар
+Шкаф распашной=Ачылма шкаф
+Шкаф-купе=Шкаф-купе
+Кухня, нижние модули=Ашкана, төмөнкү модулдар
+Тумба=Тумба
+Окно=Терезе
+Дверь=Эшик
+Шторы=Парда
+ПВХ · окна=ПВХ · терезелер
+ПВХ · двери=ПВХ · эшиктер
+Алюминий · окна, витрины=Алюминий · терезе, витрина
+Алюминий · двери=Алюминий · эшиктер
+Белый=Ак
+Антрацит=Антрацит
+Золотой дуб=Алтын эмен
+Однокамерный 4-16-4=Бир камералуу 4-16-4
+Двухкамерный 4-10-4-10-4=Эки камералуу 4-10-4-10-4
+Прямоугольная=Тик бурчтуу
+Арка=Арка
+Глухая=Ачылбайт
+Поворотная, петли слева=Бурулма, илмеги солдо
+Поворотная, петли справа=Бурулма, илмеги оңдо
+Откидная=Жантайма
+Поворотно-откидная, слева=Бурулма-жантайма, солдо
+Поворотно-откидная, справа=Бурулма-жантайма, оңдо
+Стекло=Айнек
+Сэндвич-панель=Сэндвич-панель
+Стекло + панель=Айнек + панель
+Обычная=Кадимки
+С замком=Кулпулуу
+Скоба=Скоба
+ЛДСП белый=Ак ЛДСП
+Дуб сонома=Сонома эмени
+Графит=Графит
+ЛДСП в цвет корпуса=Корпус түсүндөгү ЛДСП
+МДФ крашеный=Боёлгон МДФ
+Зеркало=Күзгү
+ПВХ=ПВХ
+Алюминий=Алюминий
+Лён, светлый=Зыгыр, ачык
+Блэкаут, графит=Блэкаут, графит
+Блэкаут, шалфей=Блэкаут, шалфей
+Зебра, белая=Зебра, ак
+Зебра, мокко=Зебра, мокко
+Плиссе, жемчуг=Плиссе, бермет
+Плиссе, серо-голубое=Плиссе, боз-көк
+Бархат, изумруд=Баркыт, зумурут
+Сатин, беж=Сатин, беж
+Канвас, серый=Канвас, боз
+Ламели 89 мм, белые=Ламель 89 мм, ак
+Ламели 89 мм, песок=Ламель 89 мм, кум түсү
+Алюминий 25 мм, серебро=Алюминий 25 мм, күмүш
+Алюминий 25 мм, белый=Алюминий 25 мм, ак
+тюль=тюль
+Подключение=Туташуу
+Отключить=Ажыратуу
+Каналы заявок=Кайрылуу каналдары
+Откуда пришли заказы=Заказдар кайдан келди
+всего=бардыгы
+Заказы по каналам=Заказдар канал боюнча
+Сообщения из подключённых каналов попадают в чат заказа. Отвечать можно оттуда же.=Кошулган каналдардан келген билдирүүлөр чатка түшөт. Ошол жерден жооп берсе болот.
+Код для привязки=Туташтыруу коду
+Прототип: подключение показано для примера.=Прототип: туташуу үлгү үчүн көрсөтүлдү.
+Откройте WhatsApp Business на телефоне цеха=Цехтин телефонунда WhatsApp Business ачыңыз
+Зайдите в «Связанные устройства» → «Привязать устройство»=«Байланышкан түзмөктөр» → «Түзмөктү байланыштыруу» бөлүмүнө кириңиз
+Наведите камеру на этот код=Камераны ушул кодго кармаңыз
+Номер цеха в WhatsApp=Цехтин WhatsApp номери
+Код отсканирован=Код сканерленди
+Аккаунт цеха=Цехтин аккаунту
+Подойдёт профессиональный аккаунт: «Бизнес» или «Автор».=Кесиптик аккаунт ылайыктуу: «Бизнес» же «Автор».
+UstaPro сможет=UstaPro эмне кыла алат
+Получать сообщения из Direct и отвечать на них=Direct билдирүүлөрүн алып, жооп берүү
+Видеть комментарии с вопросами о цене=Баа сураган комментарийлерди көрүү
+Разрешить доступ=Уруксат берүү
+Имя бота=Боттун аты
+Клиент пишет боту, что нужно сделать=Кардар ботко эмне керектигин жазат
+Заявка сразу появляется в «Заказах»=Кайрылуу дароо «Заказдарда» чыгат
+Вы отвечаете из чата заказа=Сиз заказдын чатынан жооп бересиз
+Создать бота=Бот түзүү
+Клиент открывает ссылку, указывает имя, телефон и что нужно. Поставьте её в 2ГИС, шапку Instagram и на визитку.=Кардар шилтемени ачып, атын, телефонун жана эмне керектигин жазат. Аны 2ГИСке, Instagram профилине жана визиткага коюңуз.
+Скопировать=Көчүрүү
+Включить приём заявок=Кайрылууларды кабыл алууну күйгүзүү
+Ссылка скопирована=Шилтеме көчүрүлдү
+Заполните поле=Талааны толтуруңуз
+Новые сообщения из этого канала перестанут приходить. Прежняя переписка останется в заказах.=Бул каналдан жаңы билдирүүлөр келбей калат. Мурунку жазышуу заказдарда калат.
+Канал отключён=Канал ажыратылды
+Добавить вариант=Вариант кошуу
+Показать клиенту=Кардарга көрсөтүү
+Без цены=Баасыз
+Добавить фото=Сүрөт кошуу
+Сейчас здесь фото для примера. Нажмите на любое, чтобы поставить своё.=Азыр бул жерде үлгү сүрөттөр. Өзүңүздүкүн коюу үчүн каалаганын басыңыз.
+Ссылка и цены=Шилтеме жана баалар
+Цены видны клиенту=Баалар кардарга көрүнөт
+Цены скрыты=Баалар жашырылган
+Покажите свои работы=Иштериңизди көрсөтүңүз
+Загрузите 3–5 фото. Клиент увидит их на вашем телефоне или в чате и выберет похожее.=3–5 сүрөт жүктөңүз. Кардар аларды телефонуңуздан же чаттан көрүп, окшошун тандайт.
+Вариант на витрине=Витринадагы вариант
+Новый вариант=Жаңы вариант
+Заменить фото=Сүрөттү алмаштыруу
+Выбрать фото=Сүрөт тандоо
+Фото изделия=Буюмдун сүрөтү
+Например, окно в гостиную=Мисалы, конок бөлмөнүн терезеси
+Что это=Бул эмне
+Цена от, сом=Баасы (эң азы), сом
+Коротко о материале=Материал жөнүндө кыскача
+Профиль, цвет, стекло=Профиль, түсү, айнеги
+Убрать с витрины=Витринадан алуу
+Добавьте фото=Сүрөт кошуңуз
+Напишите название=Аталышын жазыңыз
+Добавлено на витрину=Витринага кошулду
+Убрать с витрины?=Витринадан алынсынбы?
+Убрано с витрины=Витринадан алынды
+Ссылку на витрину можно поставить в Instagram, 2ГИС и на визитку.=Витринанын шилтемесин Instagram, 2ГИС жана визиткага койсо болот.
+Показывать клиенту цены=Кардарга бааларды көрсөтүү
+Прототип: ссылка показана для примера и пока не открывается.=Прототип: шилтеме үлгү үчүн көрсөтүлдү, азырынча ачылбайт.
+На витрине пусто=Витрина бош
+Добавьте фото работ в «Настройках».=«Жөндөөлөрдөн» иштериңиздин сүрөттөрүн кошуңуз.
+Добавьте фото работ: «Настройки» → «Витрина».=Иштериңиздин сүрөттөрүн кошуңуз: «Жөндөөлөр» → «Витрина».
+Цена по размерам=Баасы өлчөмүнө жараша
+Выберите хотя бы один вариант=Жок дегенде бир вариантты тандаңыз
+Отправить с витрины=Витринадан жөнөтүү
+Отметьте фото=Сүрөттөрдү белгилеңиз
+Начать заново?=Кайра башталсынбы?
+Заказы, склад и касса в этом браузере удалятся, приложение откроется с регистрации.=Бул браузердеги заказдар, кампа жана касса өчүрүлөт, колдонмо каттоодон башталат.
+Удалить и начать заново=Өчүрүп, кайра баштоо
+Цех в телефоне=Телефондогу цех
+Заказы, замеры, склад и деньги — для тех, кто делает окна и двери, мебель, шторы и жалюзи.=Заказдар, өлчөөлөр, кампа жана акча — терезе, эшик, эмерек, парда жана жалюзи жасагандар үчүн.
+Начать=Баштоо
+Войти=Кирүү
+Я сотрудник цеха=Мен цехтин кызматкеримин
+Зарегистрировать другой цех=Башка цехти каттоо
+Вход через Telegram, без пароля=Telegram аркылуу кирүү, сырсөзсүз
+Вход через Telegram=Telegram аркылуу кирүү
+Вход для сотрудника=Кызматкер үчүн кирүү
+Номер подтверждён=Номер ырасталды
+Без пароля и без SMS. Наш бот подтвердит номер за пару нажатий.=Сырсөзсүз жана SMSсиз. Биздин бот номерди бир-эки басуу менен ырастайт.
+Руководитель добавляет вас в команду. Бот узнаёт ваш номер и открывает ваш цех.=Жетекчи сизди командага кошот. Бот номериңизди таанып, цехиңизди ачат.
+Войти с другим номером=Башка номер менен кирүү
+Откройте бота UstaPro=UstaPro ботун ачыңыз
+Нажмите «Поделиться номером»=«Номер менен бөлүшүү» дегенди басыңыз
+Вернитесь в приложение=Колдонмого кайтыңыз
+Дальше=Улантуу
+Открыть Telegram=Telegram ачуу
+Прототип: чат с ботом показан для примера=Прототип: бот менен чат үлгү үчүн көрсөтүлдү
+печатает…=жазып жатат…
+бот=бот
+Здравствуйте! Чтобы войти в UstaPro, подтвердите номер телефона. Нажмите кнопку внизу.=Саламатсызбы! UstaPro'го кирүү үчүн телефон номериңизди ырастаңыз. Төмөнкү баскычты басыңыз.
+Ваш номер=Сиздин номер
+Готово, номер подтверждён. Возвращайтесь в приложение.=Даяр, номер ырасталды. Колдонмого кайтыңыз.
+Вернуться в UstaPro=UstaPro'го кайтуу
+Поделиться номером=Номер менен бөлүшүү
+Доступ закрыт. Попросите руководителя открыть его в разделе «Команда».=Кирүү жабык. Жетекчиден «Команда» бөлүмүндө ачып берүүсүн сураныңыз.
+Что делает ваш цех?=Цехиңиз эмне жасайт?
+Можно выбрать несколько. Чужого в приложении не будет: цех окон не увидит мебель, мебельщик — окна.=Бир нечесин тандаса болот. Ашыкча нерсе болбойт: терезе цехи эмеректи көрбөйт, эмерекчи терезени көрбөйт.
+Какие изделия берёте?=Кандай буюмдарды жасайсыз?
+Уберите лишнее — в расчёте заказа останется только ваше.=Ашыкчасын алып салыңыз — эсептөөдө сиздики гана калат.
+О вашем цехе=Цехиңиз жөнүндө
+Эти данные встанут в накладные и предложения клиентам.=Бул маалымат накладнойлорго жана сунуштарга коюлат.
+Название цеха или салона=Цехтин же салондун аталышы
+Например, Ак-Терезе=Мисалы, Ак-Терезе
+Ваше имя и фамилия=Аты-жөнүңүз
+Телефон для клиентов=Кардарлар үчүн телефон
+Город=Шаар
+Адрес цеха=Цехтин дареги
+Можно заполнить позже=Кийин толтурса болот
+Где вам пишут клиенты?=Кардарлар сизге кайдан жазат?
+Подключите каналы — все сообщения соберутся в чатах заказов.=Каналдарды кошуңуз — бардык билдирүүлөр чаттарга чогулат.
+Подключу позже=Кийин кошом
+Кто работает с вами?=Сиз менен ким иштейт?
+Это примерная бригада под вашу сферу. Уберите лишних и добавьте своих — каждый увидит свои выезды.=Бул тармагыңызга ылайык болжолдуу бригада. Ашыкчаларын алып, өзүңүздүкүлөрдү кошуңуз — ар бири өз чыгууларын көрөт.
+Вы · руководитель=Сиз · жетекчи
+Имя сотрудника=Кызматкердин аты
+Цех готов к работе=Цех ишке даяр
+Сферы=Тармактар
+Подключите в «Настройках», когда будет удобно=Ыңгайлуу убакта «Жөндөөлөрдөн» кошуңуз
+С чего начать=Эмнеден баштайбыз
+С примером заказов=Үлгү заказдар менен
+Заказы, склад и касса уже заполнены — видно, как всё работает=Заказдар, кампа жана касса толтурулган — баары кандай иштээри көрүнөт
+С пустого цеха=Бош цехтен
+Сразу вносите свои заказы. Прайс можно поправить в «Настройках»=Дароо өз заказдарыңызды жазыңыз. Бааларды «Жөндөөлөрдөн» оңдосо болот
+Открыть приложение=Колдонмону ачуу
+Напишите название цеха=Цехтин аталышын жазыңыз
+Напишите ваше имя=Атыңызды жазыңыз
+Введите номер полностью: +996 и ещё 9 цифр=Номерди толук жазыңыз: +996 жана дагы 9 цифра
+Напишите имя сотрудника=Кызматкердин атын жазыңыз
+Чей это номер?=Бул кимдин номери?
+Для примера выберите, кто входит. В рабочей версии номер приходит из Telegram сам.=Үлгү үчүн ким киргенин тандаңыз. Иш версиясында номер Telegram'дан өзү келет.
+В команде пока никого нет=Командада азырынча эч ким жок
+Руководитель добавляет сотрудников: «Настройки» → «Команда».=Жетекчи кызматкерлерди кошот: «Жөндөөлөр» → «Команда».
+Все заказы=Бардык заказдар
+Иначе видит только свои=Болбосо өзүнүкүн гана көрөт
+Цены и оплата клиента=Баалар жана кардардын төлөмү
+Суммы, документы, приём оплаты=Суммалар, документтер, төлөм алуу
+Создавать и менять заказы=Заказ түзүү жана өзгөртүү
+Запись на замер, расчёт изделий=Өлчөөгө жазуу, буюмдарды эсептөө
+Чаты с клиентами=Кардарлар менен чаттар
+Переписка и профиль клиента=Жазышуу жана кардардын профили
+Работа в цеху=Цехтеги иш
+Принимает заказы и отмечает готовые=Заказдарды алып, даярларын белгилейт
+Остатки, приход и списание=Калдыктар, кирим жана чыгым
+Деньги и отчёты=Акча жана отчёттор
+Касса, прибыль, выплаты мастерам=Касса, пайда, усталарга төлөмдөр
+Нет доступа. Его открывает руководитель=Укук жок. Аны жетекчи ачат
+Моя оплата=Менин төлөмүм
+Выплачено в этом месяце=Бул айда төлөндү
+Ещё в работе=Дагы иште
+Сделано, ждёт выплаты=Жасалды, төлөм күтүүдө
+Выплачено=Төлөндү
+Здесь появится оплата за ваши этапы.=Бул жерде сиздин этаптар үчүн төлөм чыгат.
+Этот раздел закрыт=Бул бөлүм жабык
+Доступ открывает руководитель в разделе «Команда».=Укукту жетекчи «Команда» бөлүмүндө ачат.
+Доступ закрыт=Кирүү жабык
+Приглашение отправлено=Чакыруу жөнөтүлдү
+Ещё не входил=Али кире элек
+Доступ в приложение=Колдонмого кирүү
+Открыть доступ=Кирүүнү ачуу
+Сейчас этот сотрудник не может войти. Его заказы и записи остались на месте.=Азыр бул кызматкер кире албайт. Анын заказдары менен жазуулары ордунда.
+Пригласить=Чакыруу
+Посмотреть=Көрүү
+Что доступно=Эмне жеткиликтүү
+Свои записи в календаре, адреса и оплату за работу сотрудник видит всегда.=Календардагы өз жазууларын, даректерди жана өз төлөмүн кызматкер дайыма көрөт.
+Закрыть доступ=Кирүүнү жабуу
+открыто=ачык
+закрыто=жабык
+открыт=ачык
+закрыт=жабык
+Доступ изменён=Укук өзгөртүлдү
+Открыть доступ?=Кирүү ачылсынбы?
+Закрыть доступ?=Кирүү жабылсынбы?
+Доступ открыт=Кирүү ачылды
+Сотрудник сразу выйдет из приложения. Заказы и записи останутся.=Кызматкер колдонмодон дароо чыгат. Заказдар жана жазуулар калат.
+Пригласить сотрудника=Кызматкерди чакыруу
+Укажите номер сотрудника: по нему бот узнаёт человека=Кызматкердин номерин жазыңыз: бот адамды ошол боюнча тааныйт
+Прототип: на другом телефоне по ссылке откроется пример цеха. Чтобы там появились ваши заказы, нужен сервер.=Прототип: башка телефондо шилтеме боюнча үлгү цех ачылат. Ал жерде сиздин заказдар чыгышы үчүн сервер керек.
+Отправить в WhatsApp=WhatsApp'ка жөнөтүү
+Вернуться=Кайтуу
+Выйти?=Чыгасызбы?
+Данные цеха останутся на этом телефоне. Войти снова можно через Telegram.=Цехтин маалыматы ушул телефондо калат. Telegram аркылуу кайра кирсе болот.
+Войти снова можно через Telegram со своим номером.=Өз номериңиз менен Telegram аркылуу кайра кирсе болот.
+Доступ закрыт. Обратитесь к руководителю=Кирүү жабык. Жетекчиге кайрылыңыз
+Мобильное приложение для цехов, где делают окна и двери, мебель, шторы и жалюзи. Заказы, замеры, склад, касса и документы — в одном телефоне.=Терезе, эшик, эмерек, парда жана жалюзи жасаган цехтер үчүн мобилдик колдонмо. Заказдар, өлчөөлөр, кампа, касса жана документтер — бир телефондо.
+Начните с регистрации: вход через Telegram, сфера, каналы заявок, команда=Каттоодон баштаңыз: Telegram аркылуу кирүү, тармак, каналдар, команда
+Выберите только «Мебель» — окна исчезнут из заказов, прайса и склада=«Эмерек» гана тандаңыз — терезелер заказдан, баалардан жана кампадан жоголот
+Сферу можно поменять позже: «Настройки» → «Сферы работы»=Тармакты кийин өзгөртсө болот: «Жөндөөлөр» → «Иш тармактары»
+Изменения сохраняются только кнопкой «Сохранить» — при выходе приложение спросит=Өзгөрүүлөр «Сактоо» баскычы менен гана сакталат — чыгарда колдонмо сурайт
+«Заказы» → «Производство» → «Экран цеха»: мастер принимает заказы на своём компьютере=«Заказдар» → «Өндүрүш» → «Цехтин экраны»: уста заказдарды өз компьютеринен алат
+«Чаты»: нажмите на имя в переписке — откроются контакты и заказы клиента=«Чаттар»: жазышууда атын басыңыз — кардардын байланышы жана заказдары ачылат
+«Настройки» → «Витрина»: загрузите фото работ и показывайте клиентам=«Жөндөөлөр» → «Витрина»: иштериңиздин сүрөтүн жүктөп, кардарларга көрсөтүңүз
+«Настройки» → «Команда»: откройте сотруднику вход и выберите, что он видит=«Жөндөөлөр» → «Команда»: кызматкерге кирүүнү ачып, эмнени көрөрүн тандаңыз
+Начать заново с регистрации=Каттоодон кайра баштоо
+Понедельник=Дүйшөмбү
+Вторник=Шейшемби
+Среда=Шаршемби
+Четверг=Бейшемби
+Пятница=Жума
+Суббота=Ишемби
+Воскресенье=Жекшемби
+Пн=Дш
+Вт=Шш
+Ср=Шр
+Чт=Бш
+Пт=Жм
+Сб=Иш
+Вс=Жш
+Январь=Январь
+Февраль=Февраль
+Март=Март
+Апрель=Апрель
+Май=Май
+Июнь=Июнь
+Июль=Июль
+Август=Август
+Сентябрь=Сентябрь
+Октябрь=Октябрь
+Ноябрь=Ноябрь
+Декабрь=Декабрь
+Половина=Жарымы
+Всё=Баары
+Количество,=Саны,
+К оплате=Төлөнө турган
+Отпустил=Берди
+Получил=Алды
+на складе=кампада
+фасад=фасад
+янв=янв
+фев=фев
+мар=мар
+апр=апр
+май=май
+июн=июн
+июл=июл
+авг=авг
+сен=сен
+окт=окт
+ноя=ноя
+дек=дек
+м=м
+м²=м²
+мм=мм
+кг=кг
+сом=сом
+шт=даана
+шт.=даана
+лист=барак
+пар=жуп
+бал=баллон
+компл=комплект
+г. Ош=Ош ш.
+расходы=чыгаша`),KY_DEMO=pairs(`Окно в гостиную=Конок бөлмөнүн терезеси
+Окно в спальню=Уктоочу бөлмөнүн терезеси
+Дверь на террасу=Террасага эшик
+1 этаж, гостиная=1-кабат, конок бөлмө
+2 этаж, спальня=2-кабат, уктоочу бөлмө
+1 этаж, выход во двор=1-кабат, короого чыгуу
+Частный дом, второй этаж. Заезд со стороны ул. Ленина.=Жеке үй, экинчи кабат. Ленин көчөсү тараптан кирүү.
+Три окна в квартиру, 4 этаж. Лифт есть.=Батирге үч терезе, 4-кабат. Лифт бар.
+Кухня и шкаф-купе в прихожую. Фасады — МДФ серо-зелёный.=Ашкана жана кире бериштеги шкаф-купе. Фасаддар — боз-жашыл МДФ.
+Кухня=Ашкана
+Прихожая=Кире бериш
+Витрина и входная группа. Контакт — администратор Канат.=Витрина жана кире бериш. Байланыш — администратор Канат.
+Фасад=Фасад
+Входная дверь=Кире бериш эшиги
+Вход=Кире бериш
+Окно на кухню=Ашкананын терезеси
+Балконный блок=Балкон блогу
+Зал=Зал
+Частный дом, замена всех окон.=Жеке үй, бардык терезелерди алмаштыруу.
+Окна в зал=Залдын терезелери
+Окна в спальни=Уктоочу бөлмөлөрдүн терезелери
+Спальни=Уктоочу бөлмөлөр
+Дверь на балкон=Балконго эшик
+Шкаф в спальню до потолка, ниша 2100 мм.=Уктоочу бөлмөгө шыпка чейин шкаф, ниша 2100 мм.
+Кухня вдоль стены, фасады белые. Подключение мойки — сантехник клиента.=Дубалды бойлой ашкана, фасаддар ак. Жуугучту кардардын сантехниги кошот.
+Тумба под телевизор=Телевизор үчүн тумба
+Шкаф для полотенец и тумба на ресепшн.=Сүлгүлөр үчүн шкаф жана ресепшнге тумба.
+Шкаф для полотенец=Сүлгүлөр үчүн шкаф
+Тумба на ресепшн=Ресепшнге тумба
+12 номеров и лобби. Монтаж по четыре номера в день.=12 бөлмө жана лобби. Күнүнө төрт бөлмөдөн орнотуу.
+Блэкаут в номера=Бөлмөлөргө блэкаут
+Номера 201–212=201–212-бөлмөлөр
+Шторы в лобби=Лоббиге парда
+Лобби=Лобби
+Зал и спальня. Хочет открывать с пульта.=Зал жана уктоочу бөлмө. Пульт менен ачкысы келет.
+Шторы в зал=Залга парда
+Римская в спальню=Уктоочу бөлмөгө рим пардасы
+Спальня=Уктоочу бөлмө
+Три окна, «день-ночь» на створки.=Үч терезе, створкага «күн-түн».
+Жалюзи на восемь окон и плиссе в переговорную.=Сегиз терезеге жалюзи жана сүйлөшүү бөлмөсүнө плиссе.
+Жалюзи в кабинеты=Кабинеттерге жалюзи
+2 этаж=2-кабат
+Плиссе в переговорную=Сүйлөшүү бөлмөсүнө плиссе
+Переговорная=Сүйлөшүү бөлмөсү
+Кабинеты=Кабинеттер
+Летняя кухня.=Жайкы ашкана.
+Летняя кухня=Жайкы ашкана
+Окно в летнюю кухню=Жайкы ашкананын терезеси
+Шкаф в прихожую=Кире беришке шкаф
+Рулонные в ресторан=Ресторанга рулондук парда
+Ресторан=Ресторан
+Пять окон в новый дом.=Жаңы үйгө беш терезе.
+Окна в дом=Үйдүн терезелери
+1 и 2 этаж=1 жана 2-кабат
+Окно в детскую=Балдар бөлмөсүнүн терезеси
+Детская=Балдар бөлмөсү
+Ручки с замком, в доме маленькие дети.=Туткалар кулпулуу болсун, үйдө кичинекей балдар бар.
+Витрины=Витриналар
+Окна в квартиру=Батирдин терезелери
+Зал и спальня=Зал жана уктоочу бөлмө
+Кухня без верхних шкафов.=Үстүнкү шкафтарсыз ашкана.
+Стойка=Стойка
+Столешницу не сверлить, мойку врежет сантехник.=Столешницаны тешпегиле, жуугучту сантехник орнотот.
+Спальня и детская.=Уктоочу жана балдар бөлмөсү.
+Спальня, детская=Уктоочу, балдар бөлмөсү
+Кабинеты 1–6=1–6-кабинеттер
+Все управления справа.=Башкаруунун баары оң жакта.
+Римские шторы=Рим пардалары
+Три окна, 4 этаж=Үч терезе, 4-кабат
+Демонтаж, монтаж 4 окон и двери=Бузуу, 4 терезе жана эшик орнотуу
+Согласовать цвет витрины=Витринанын түсүн макулдашуу
+Откосы и подоконники=Жантаймалар жана терезе текчелери
+Кухня и шкаф=Ашкана жана шкаф
+Сборка кухни=Ашкананы жыйноо
+Контрольный замер витрины=Витринаны текшерүү өлчөөсү
+Ниша в спальне=Уктоочу бөлмөдөгү ниша
+Столешница и мойка=Столешница жана жуугуч
+Три окна=Үч терезе
+Номера 201–204=201–204-бөлмөлөр
+Номера 205–208=205–208-бөлмөлөр
+Показать образцы тканей=Кездеме үлгүлөрүн көрсөтүү
+Жалюзи в офис=Офиске жалюзи
+Сборка шкафа=Шкафты жыйноо
+Две шторы=Эки парда
+Посчитать и отправить цену=Эсептеп, баасын жөнөтүү
+Просит тёплый стеклопакет. Звонить после 18:00.=Жылуу стеклопакет сурайт. 18:00дөн кийин чалуу.
+Ниша 2100 мм, угол неровный. Нужен запас.=Ниша 2100 мм, бурчу түз эмес. Запас керек.
+Выбирает между бежевым и серым. Привезти образцы.=Беж менен боздун арасынан тандап жатат. Үлгүлөрдү алып баруу.
+Вот такой балкон, как на фото.=Сүрөттөгүдөй балкон керек.
+Хочу похожий, с зеркалом.=Ушуга окшош, күзгүлүүсүн каалайм.
+Нравятся вот такие, с пульта.=Ушундайлар жагат, пульт менен.
+Здравствуйте! Нужно поменять 3 окна в квартире. Когда сможете приехать на замер?=Саламатсызбы! Батирдеги 3 терезени алмаштыруу керек. Өлчөөгө качан келе аласыздар?
+Здравствуйте, Жылдыз! Можем сегодня в 9:30 — мастер Эрмек. Удобно?=Саламатсызбы, Жылдыз! Бүгүн 9:30да келе алабыз — уста Эрмек. Ыңгайлуубу?
+Да, удобно. Анар 12, квартира 45, 4 этаж.=Ооба, ыңгайлуу. Анар 12, 45-батир, 4-кабат.
+И можно сразу примерную цену сказать?=Болжолдуу баасын дароо айтсаңыз болобу?
+Азамат, добрый день! Окна готовы. Монтаж — сегодня в 11:00, бригада Бакыта.=Азамат, саламатсызбы! Терезелер даяр. Орнотуу — бүгүн 11:00дө, Бакыттын бригадасы.
+Отлично, будем дома. Старые окна сами вынесете?=Жакшы, үйдө болобуз. Эски терезелерди өзүңүздөр чыгарасыздарбы?
+Да, демонтаж и вывоз входят в монтаж.=Ооба, бузуу жана алып кетүү орнотууга кирет.
+Нурлан, фасады покрасили, сборка на этой неделе. Доставку планируем через два дня.=Нурлан, фасаддар боёлду, жыйноо ушул аптада. Эки күндөн кийин жеткиребиз.
+Хорошо, спасибо!=Макул, рахмат!
+Добрый день. Пришлите, пожалуйста, расчёт по витрине.=Саламатсызбы. Витринанын эсебин жөнөтүп коюңузчу.
+Здравствуйте! Видела ваши шкафы. Сколько будет стоить шкаф до потолка?=Саламатсызбы! Шкафтарыңыздарды көрдүм. Шыпка чейинки шкаф канча турат?
+Здравствуйте, Мадина! Приедем на замер завтра в 10:30 и посчитаем точно.=Саламатсызбы, Мадина! Эртең 10:30да өлчөөгө барып, так эсептеп беребиз.
+Хорошо, жду. Можно двери с зеркалом?=Макул, күтөм. Эшиктери күзгүлүү болобу?
+Эльмира, кухня готова. Сборка сегодня в 14:00, бригада Тилека.=Эльмира, ашкана даяр. Жыйноо бүгүн 14:00дө, Тилектин бригадасы.
+Отлично, буду дома с 13:00.=Жакшы, 13:00дөн баштап үйдө болом.
+Добрый день! Номера 201–204 — сегодня в 15:00, бригада Нурбека.=Саламатсызбы! 201–204-бөлмөлөр — бүгүн 15:00дө, Нурбектин бригадасы.
+Хорошо, администратор откроет номера.=Макул, администратор бөлмөлөрдү ачып берет.
+Добрый день! Хочу шторы в зал, чтобы открывались с пульта.=Саламатсызбы! Залга пульт менен ачылган парда каалайм.
+Айжан, здравствуйте! Посчитали зал и спальню, привезём образцы тканей.=Айжан, саламатсызбы! Зал менен уктоочу бөлмөнү эсептедик, кездеме үлгүлөрүн алып барабыз.
+А можно управлять с телефона?=Телефондон башкарса болобу?
+Здравствуйте, нужны «день-ночь» на три окна.=Саламатсызбы, үч терезеге «күн-түн» керек.
+Здравствуйте! Замерщик Эрмек приедет завтра в 12:00.=Саламатсызбы! Өлчөөчү Эрмек эртең 12:00дө барат.
+Здравствуйте! Сколько стоит окно, как на последнем фото?=Саламатсызбы! Акыркы сүрөттөгүдөй терезе канча турат?
+Здравствуйте! Зависит от размера. Подскажите ширину и высоту?=Саламатсызбы! Өлчөмүнө жараша. Туурасы менен бийиктигин айтасызбы?
+Примерно полтора на метр сорок=Болжол менен бир жарымга бир метр кырк
+Здравствуйте! Делаете шкафы под лестницу?=Саламатсызбы! Тепкичтин астына шкаф жасайсыздарбы?
+Здравствуйте! Да, делаем. Пришлите фото места?=Саламатсызбы! Ооба, жасайбыз. Ошол жердин сүрөтүн жөнөтөсүзбү?
+Хорошо, вечером сфотографирую=Макул, кечинде сүрөткө тартам
+Здравствуйте! Есть рулонные шторы на кухню?=Саламатсызбы! Ашканага рулондук парда барбы?
+Здравствуйте! Да, больше тридцати тканей. Какой размер окна?=Саламатсызбы! Ооба, отуздан ашык кездеме бар. Терезенин өлчөмү кандай?
+Сегодня измерю и напишу=Бүгүн өлчөп, жазам
+Панорамные окна=Панорамалык терезелер
+Белый профиль 70 мм, створка открывается и откидывается=Ак профиль 70 мм, створкасы ачылат жана жантаят
+Алюминий, антрацит, двухкамерный стеклопакет=Алюминий, антрацит, эки камералуу стеклопакет
+Дверь и окно одним блоком, белый профиль=Эшик менен терезе бир блокто, ак профиль
+Алюминий, антрацит, стальная ручка-скоба=Алюминий, антрацит, болот скоба тутка
+Кухня с фасадами МДФ=МДФ фасаддуу ашкана
+Матовый серо-зелёный фасад, столешница под дуб=Күңүрт боз-жашыл фасад, эмендей столешница
+Шкаф-купе с зеркалом=Күзгүлүү шкаф-купе
+Корпус «дуб сонома», зеркальная дверь, до потолка=«Сонома эмени» корпусу, күзгү эшик, шыпка чейин
+Распашной шкаф, вешалка и обувница=Ачылма шкаф, илгич жана бут кийим текчеси
+Навесная, дуб и графит, скрытые ручки=Илинме, эмен жана графит, жашыруун туткалар
+Шторы «день-ночь»=«Күн-түн» пардалары
+Бежевая ткань, свет регулируется цепочкой=Беж кездеме, жарык чынжыр менен жөнгө салынат
+Римская штора=Рим пардасы
+Натуральный лён, ровные складки=Табигый зыгыр, тегиз бүктөмдөр
+Портьеры с тюлем=Тюлдүү портьералар
+Скрытый электрокарниз, открываются с пульта=Жашыруун электр карниз, пульт менен ачылат
+Плиссе на створки=Створкага плиссе
+Крепится на раму, поднимается сверху и снизу=Рамага бекитилет, үстүнөн жана астынан көтөрүлөт
+Профиль ПВХ, рама 70 мм=ПВХ профиль, рама 70 мм
+Профиль ПВХ, створка=ПВХ профиль, створка
+Импост ПВХ=ПВХ импост
+Профиль алюминиевый=Алюминий профиль
+Ручка оконная=Терезе туткасы
+Комплект поворотно-откидной=Бурулма-жантайма комплект
+Петля мебельная с доводчиком=Доводчиктүү эмерек илмеги
+Направляющие ящика 450 мм=Суурма багыттоочу 450 мм
+ЛДСП 16 мм, белый=ЛДСП 16 мм, ак
+ЛДСП 16 мм, дуб сонома=ЛДСП 16 мм, сонома эмени
+МДФ фасад крашеный=Боёлгон МДФ фасад
+Кромка ПВХ 2 мм=ПВХ кромка 2 мм
+Пена монтажная=Монтаж көбүгү
+Подоконник ПВХ 300 мм=ПВХ терезе текчеси 300 мм
+Ткань рулонная 2,5 м=Рулондук кездеме 2,5 м
+Ткань «день-ночь»=«Күн-түн» кездемеси
+Ткань плиссе=Плиссе кездемеси
+Портьерная ткань 2,8 м=Портьера кездемеси 2,8 м
+Тюль, вуаль 3 м=Тюль, вуаль 3 м
+Ламели вертикальные 89 мм=Тик ламель 89 мм
+Ламели алюминиевые 25 мм=Алюминий ламель 25 мм
+Кассета и вал=Кассета жана вал
+Карниз алюминиевый=Алюминий карниз
+Цепочка управления=Башкаруу чынжыры
+Кронштейны и крепёж=Кронштейндер жана бекиткич
+Аренда цеха за месяц=Цехтин айлык ижарасы
+Зарплата бригаде=Бригаданын айлыгы
+Аванс бригаде=Бригадага аванс
+Доставка ЛДСП со склада=Кампадан ЛДСП жеткирүү
+Электричество, цех=Электр энергиясы, цех
+Профиль и стекло под заказы=Заказдарга профиль жана айнек
+ЛДСП, МДФ и фурнитура=ЛДСП, МДФ жана фурнитура
+Ткани и карнизы=Кездемелер жана карниздер
+Оплаты по заказам прошлых месяцев=Өткөн айлардагы заказдардын төлөмдөрү
+Закупка материалов=Материал сатып алуу
+Шуруповёрт и биты=Шуруповёрт жана биталар
+Списание в производство=Өндүрүшкө чыгым
+Списание без заказа=Заказсыз чыгым
+профиль ПВХ, 168 м=ПВХ профиль, 168 м
+стеклопакет 4-16-4, 22 м²=стеклопакет 4-16-4, 22 м²
+ЛДСП дуб сонома, 6 листов=сонома эмени ЛДСП, 6 барак
+ткань рулонная, 60 м²=рулондук кездеме, 60 м²
+электроприводы, 2 шт=электр кыймылдаткычтар, 2 даана
+Стекольный цех «Ак-Буура»=«Ак-Буура» айнек цехи`),KY=new Map([...KY_DEMO,...KY_UI]);
+const KY_LOW=new Map([...KY].map(([k,v])=>[k.toLowerCase(),v]));
+const lowF=s=>s[0].toLowerCase()+s.slice(1),upF=s=>s[0].toUpperCase()+s.slice(1);
+// counted words: Kyrgyz keeps the singular after a number
+const KY_N=Object.entries({жазуу:'запись|записи|записей',заказ:'заказ|заказа|заказов','күн':'день|дня|дней',терезе:'окно|окна|окон','эшик':'дверь|двери|дверей',створка:'створка|створки|створок','киши':'человек|человека','маани':'значение|значения|значений',сом:'сом|сома|сомов','даана':'шт\\.?',барак:'лист|листов',жуп:'пар',баллон:'бал',комплект:'компл','мүн':'мин',саат:'ч','миң':'тыс',позиция:'позиций'}).map(([k,v])=>[new RegExp(`^([−+]?[\\d\\s.,–]+) (?:${v})$`),k]);
+const MG=MON.map(m=>m);
+const D_RE=new RegExp(`(\\d{1,2}) (${MG.join('|')})`,'g');
+const A=s=>tr(s);
+const KY_R=[
+ [/^[−+×]?\s?[\d\s×.,–]+ ?(?:м|м²|мм|кг|сом)$/,m=>m[0]],[/^(Стеклопакет|ПВХ) [\d-]+( мм)?$/i,m=>m[0]],
+ [/^Вы: ([\s\S]+)$/,m=>`Сиз: ${A(m[1])}`],[/^(.+\.) Аренда не вычтена\.$/,m=>`${A(m[1])} Ижара алынган жок.`],
+ [/^Срок изготовления — (.+) рабочих дней после предоплаты 50%\. Цена включает доставку и монтаж\. Предложение действует 14 дней\.$/,m=>`Даярдоо мөөнөтү — 50% алдын ала төлөмдөн кийин ${m[1]} жумуш күнү. Баага жеткирүү жана орнотуу кирет. Сунуш 14 күн жарактуу.`],
+ [/^(?:Заказ )?№\s?\S+$/,m=>m[0]],[/^Заказ № ?(.*)$/,m=>m[0]],
+ [/^(Окно|Дверь|Кухня|Тумба|Шкаф|Жалюзи|Шторы) №(\d+)$/,m=>`${A(m[1])} №${m[2]}`],
+ [/^Заказ №(\d+) принят$/,m=>`№${m[1]} заказ кабыл алынды`],[/^Заказ №(\d+) в очереди цеха$/,m=>`№${m[1]} заказ цехтин кезегинде`],
+ [/^Удалить заказ №(\d+)\?$/,m=>`№${m[1]} заказ өчүрүлсүнбү?`],[/^Изменить заказ №(\d+)\?$/,m=>`№${m[1]} заказ өзгөрсүнбү?`],
+ [/^(.+)\. Записи в календаре удалятся, платежи и списания останутся в истории\.$/,m=>`${m[1]}. Календардагы жазуулар өчөт, төлөмдөр менен чыгымдар тарыхта калат.`],
+ [/^(.+) ждёт ответа$/,m=>`${m[1]} жооп күтүүдө`],[/^(\S+) в цифрах$/,m=>`${A(m[1])} сандарда`],[/^(\S+) (\d{4})$/,m=>KY.has(m[1])?`${A(m[1])} ${m[2]}`:null],
+ [/^Маржа ([\d]+%) с дохода$/,m=>`Маржа кирешеден ${m[1]}`],[/^Маржа (\d+%)$/,m=>m[0]],
+ [/^Оплачено (.+)$/,m=>`Төлөндү ${A(m[1])}`],[/^В работе на (.+) сом$/,m=>`Иште: ${A(m[1])} сом`],[/^Сейчас в деле на (.+)$/,m=>`Азыр иште: ${m[1]}`],
+ [/^ждём (\d+) д\S+$/,m=>`${m[1]} күн күтөбүз`],[/^ждём (.+)$/,m=>`күтөбүз ${A(m[1])}`],
+ [/^Отчёт за (\S+)$/,m=>`${upF(A(m[1]))} айынын отчёту`],[/^Прибыль за (\S+)$/,m=>`${upF(A(m[1]))} айындагы пайда`],[/^лучший месяц — (\S+)$/,m=>`эң жакшы ай — ${A(m[1])}`],
+ [/^Установлено (\d+)$/,m=>`Орнотулду ${m[1]}`],[/^(.+) из (.+)$/,m=>/^[\d\s]+$/.test(m[1]+m[2])?`${m[2]} ичинен ${m[1]}`:null],
+ [/^осталось (.+)$/i,m=>`калды ${A(m[1])}`],[/^долг (.+)$/i,m=>`карыз ${m[1]}`],[/^Остаётся (\d+%)$/,m=>`Калат ${m[1]}`],
+ [/^срок:? (.+)$/i,m=>(m[0][0]==='С'?'Мөөнөтү: ':'мөөнөтү ')+A(m[1])],[/^просрочен[:,] (.+)$/i,m=>(m[0][0]==='П'?'Мөөнөтү өттү: ':'мөөнөтү өттү, ')+A(m[1])],
+ [/^Цех принял (.+) в (\d\d:\d\d)$/,m=>`Цех ${A(m[1])}, ${m[2]} кабыл алды`],[/^(.+) в (\d\d:\d\d)(\.?)$/,m=>has(m[1])?`${A(m[1])}, ${m[2]}${m[3]}`:null],
+ [/^(Замер|Монтаж|Доставка|Встреча) (.+)$/,m=>has(m[2])?`${A(m[1])} ${A(m[2])}`:null],
+[/^Этап (\d+) из (\d+)$/,m=>`${m[2]} этаптын ${m[1]}-этабы`],[/^Этап: (.+)\. Изменить$/,m=>`Этап: ${A(m[1])}. Өзгөртүү`],[/^Шаг (\d+) из (\d+)$/,m=>`${m[2]} кадамдын ${m[1]}-кадамы`],
+ [/^к выплате (.+)$/,m=>`төлөнө турган ${m[1]}`],[/^мало: (\d+)$/,m=>`аз: ${m[1]}`],
+ [/^Принято (.+)$/,m=>`Кабыл алынды: ${m[1]}`],[/^Выплачено (.+?)(\.?)$/,m=>`Төлөндү: ${A(m[1])}${m[2]}`],[/^Выплатить (.+)\?$/,m=>`${m[1]} төлөнсүнбү?`],[/^Выплатить (.+)$/,m=>`${m[1]} төлөө`],
+ [/^(.+)\. Сумма запишется в расходы\.$/,m=>`${A(m[1])}. Сумма чыгашага жазылат.`],[/^(.+) по №(\d+)$/,m=>has(m[1])?`${A(m[1])} №${m[2]}`:null],
+ [/^(.+): изменить доступ\?$/,m=>`${m[1]}: укук өзгөрсүнбү?`],[/^(.+): изменить\?$/,m=>`${A(m[1])}: өзгөрсүнбү?`],[/^Изменить: (.+)$/,m=>`Өзгөртүү: ${A(m[1])}`],
+ [/^Изменено: (\d+) \S+\. Новые цены пойдут в новые расчёты\.$/,m=>`Өзгөрдү: ${m[1]} маани. Жаңы баалар жаңы эсептөөлөргө колдонулат.`],
+ [/^Заходил (.+)$/,m=>`Киргени: ${A(m[1])}`],[/^Не хватает на складе: (.+)$/,m=>`Кампада жетишпейт: ${A(m[1])}`],[/^(.+) — ([\d\s,]+ \S+)$/,m=>m[1].includes(' — ')?null:`${A(m[1])} — ${A(m[2])}`],
+ [/^нужно (.+?), есть (.+)$/,m=>`керек ${m[1]}, бар ${A(m[2])}`],[/^Мало, нужно от (.+)$/,m=>`Аз, кеминде ${m[1]} керек`],[/^Цена за (.+), сом$/,m=>`Баасы, сом/${unit(m[1])}`],
+ [/^Списать на №(.+)$/,m=>`№${m[1]} үчүн чыгым`],[/^Списано позиций: (\d+)$/,m=>`Чыгарылган позиция: ${m[1]}`],[/^Списано: (.+)$/,m=>`Чыгарылды: ${A(m[1])}`],[/^Оприходовано: (.+)$/,m=>`Киримге алынды: ${A(m[1])}`],
+ [/^На складе (.+?)( — не хватает)?$/,m=>`Кампада ${A(m[1])}${m[2]?' — жетишпейт':''}`],[/^(.+): есть (.+), а вы списываете (.+)\. Остаток уйдёт в минус\.$/,m=>`${A(m[1])}: ${A(m[2])} бар, сиз ${m[3]} чыгарып жатасыз. Калдык минуска кетет.`],
+ [/^Доход (.+) записан$/,m=>`${m[1]} киреше жазылды`],[/^Расход (.+) записан$/,m=>`${m[1]} чыгаша жазылды`],
+ [/^Отправлено в WhatsApp (.+)$/,m=>`WhatsApp'ка жөнөтүлдү: ${A(m[1])}`],[/^Сообщение отправлено в (.+)$/,m=>`Билдирүү жөнөтүлдү: ${m[1]}`],[/^отправлен[ао]? (.+)$/,m=>`жөнөтүлдү ${A(m[1])}`],
+ [/^(.+) в команде$/,m=>`${m[1]} командада`],[/^Добро пожаловать, (.+)!$/,m=>`Кош келиңиз, ${m[1]}!`],[/^Здравствуйте, ([^!]+)!$/,m=>`Саламатсызбы, ${m[1]}!`],
+ [/^Здравствуйте, ([^!]+)! Номер подтверждён\.$/,m=>`Саламатсызбы, ${m[1]}! Номер ырасталды.`],[/^Здравствуйте, ([^!]+)! Вы в команде: (.+)\. Ваша роль: (.+)\.$/,m=>`Саламатсызбы, ${m[1]}! Сиз командадасыз: ${A(m[2])}. Ролуңуз: ${A(m[3])}.`],
+ [/^Вы вошли как (.+)\.$/,m=>`Сиз кирген номер: ${m[1]}.`],[/^Откроется ваш цех с правами: (.+)$/,m=>`Цехиңиз ачылат, укугу: ${A(m[1])}`],[/^Отправьте ссылку: (.+) откроет её на своём телефоне$/,m=>`Шилтемени жөнөтүңүз: ${m[1]} аны өз телефонунда ачат`],[/^Telegram-бот узнает номер (.+)$/,m=>`Telegram-бот номерди тааныйт: ${m[1]}`],
+ [/^(Убрать|Профиль|Профиль клиента|Выполнено|Непрочитанных|Открыть|Эскиз): (.+)$/,m=>`${{Убрать:'Алып салуу',Профиль:'Профиль','Профиль клиента':'Кардардын профили',Выполнено:'Аткарылды',Непрочитанных:'Окула электер',Открыть:'Ачуу',Эскиз:'Эскиз'}[m[1]]}: ${A(m[2])}`],
+ [/^Задача на (.+)$/,m=>`Тапшырма: ${A(m[1])}`],[/^Записать на (\d.+)$/,m=>`Жазуу: ${A(m[1])}`],
+ [/^«(.+)» уберётся из заказа №(\d+), сумма(?: заказа)? пересчитается\.$/,m=>`«${A(m[1])}» №${m[2]} заказдан алынат, сумма кайра эсептелет.`],
+ [/^«(.+)» ещё не добавлено\. Если выйти, расчёт пропадёт\.$/,m=>`«${A(m[1])}» али кошула элек. Чыксаңыз, эсеп жоголот.`],[/^Вы изменили «(.+)»\. Если выйти без сохранения, в заказе останется прежний вариант\.$/,m=>`«${A(m[1])}» өзгөрдү. Сактабай чыксаңыз, заказда мурунку вариант калат.`],
+ [/^(.+), (.+)\. Заказы и записи этого сотрудника перейдут: (.+)\.$/,m=>`${m[1]}, ${A(m[2])}. Бул кызматкердин заказдары менен жазуулары өтөт: ${m[3]}.`],[/^(.+), (.+) от (.+)\. Итоги месяца пересчитаются\.$/,m=>`${A(m[1])}, ${m[2]}, ${m[3]}. Айдын жыйынтыгы кайра эсептелет.`],
+ [/^Заказ попадёт в отчёт\. Клиент ещё должен (.+)\.$/,m=>`Заказ отчётко кирет. Кардардын карызы: ${m[1]}.`],[/^Монтаж в цене клиента: (.+)\.$/,m=>`Кардардын баасындагы орнотуу: ${m[1]}.`],
+ [/^Створка (\d+)$/,m=>`${m[1]}-створка`],[/^Ширина створки (\d+)(, мм)?$/,m=>`${m[1]}-створканын туурасы${m[2]||''}`],[/^Открывание створки (\d+)$/,m=>`${m[1]}-створканын ачылышы`],
+ [/^([\d\s]+) шт\.? × (.+)$/,m=>`${m[1]} даана × ${m[2]}`],[/^× \d+$/,m=>m[0]],
+ [/^Сейчас: (.+)$/,m=>`Азыр: ${A(m[1])}`],[/^Было: (.+?)\. Станет (.+)$/,m=>`Мурун: ${A(m[1])}. Болот: ${m[2]}`],[/^Было: (.+)$/,m=>`Мурун: ${A(m[1])}`],
+ [/^от (.+) сом$/,m=>`${m[1]} сомдон`],[/^от (\d\d\.\d\d\.\d{4})$/,m=>m[1]],
+ [/^АКТ ВЫПОЛНЕННЫХ РАБОТ (.+)$/,m=>`АТКАРЫЛГАН ИШТЕРДИН АКТЫСЫ ${m[1]}`],[/^НАКЛАДНАЯ (.+)$/,m=>m[0]],[/^КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ № КП-(.+)$/,m=>`КОММЕРЦИЯЛЫК СУНУШ № КП-${m[1]}`],[/^(Накладная|Акт|Предложение) (№?\S+)$/,m=>`${A(m[1])} ${m[2]}`],
+ [/^Сумма прописью: (.+)$/,m=>`Сумма сөз менен: ${m[1]}`],
+ [/^Подключён(.*)$/,m=>`Кошулган${m[1]}`],[/^(.+): подключено$/,m=>`${m[1]}: кошулду`],[/^Отключить (.+)\?$/,m=>`${A(m[1])} ажыратылсынбы?`],[/^Убрать «(.+)»\?$/,m=>`«${m[1].split('», «').map(A).join('», «')}» алынсынбы?`],
+ [/^(\d+) \S+ этой сферы ещё в работе\. Они останутся в списке, но новые такие заказы, их прайс и конструктор скроются\.$/,m=>`Бул тармактын ${m[1]} заказы али иште. Алар тизмеде калат, бирок мындай жаңы заказдар, баалары жана конструктору жашырылат.`],
+ [/^«(.+)» больше не будет показываться клиентам\.$/,m=>`«${A(m[1])}» кардарларга көрсөтүлбөй калат.`],[/^(Корпус|Фасад): (.+), м²$/,m=>`${m[1]}: ${A(m[2])}, м²`],
+ [/^(\S+) ([\d\s×.,]+(?: (?:мм|м|м²|сом))?)$/,m=>has(m[1])?`${A(m[1])} ${m[2]}`:null],
+ [/^р\/с (\d+)$/,m=>`э/э ${m[1]}`],[/^ОАО («.+»)$/,m=>`${m[1]} ААК`],
+ [/^сегодня (\d\d:\d\d.*)$/,m=>`бүгүн ${m[1]}`],[/^(.+) впереди$/,m=>`алдыда ${A(m[1])}`],[/^фасад: (.+)$/,m=>`фасад: ${A(m[1])}`],
+ [/^(Предоплата|Оплата|Окончательный расчёт) по (?:заказу )?№(\d+)$/,m=>`№${m[2]} заказ боюнча ${{Предоплата:'алдын ала төлөм',Оплата:'төлөм'}[m[1]]||'толук эсептешүү'}`],[/^Приход: (.+)$/,m=>`Кирим: ${A(m[1])}`],[/^(Поставщик|База) («.+»)$/,m=>`${m[1]==='База'?'База':'Жеткирүүчү'} ${m[2]}`],
+ [/^Цех («.+»)$/,m=>`${m[1]} цехи`],[/^(Кафе|Гостиница|Офис|Магазин|Клиника|Стоматология|Кофейня) («.+»)$/,m=>`${m[2]} ${{Кафе:'кафеси',Гостиница:'мейманканасы',Офис:'офиси',Магазин:'дүкөнү',Клиника:'клиникасы',Стоматология:'стоматологиясы',Кофейня:'кофеканасы'}[m[1]]}`],[/^Салон красоты («.+»)$/,m=>`${m[1]} сулуулук салону`]];
+const unit=u=>({шт:'даана',лист:'барак',пар:'жуп',бал:'баллон',компл:'комплект'}[u]||u);
+const CYR=/[А-Яа-яЁё]/,KY_VAL=new Set([...KY.values()].map(v=>v.toLowerCase()));
+const trMemo=new Map();
+// the phrase itself, with or without a capital letter
+function trWord(s){
+ const l=s.toLowerCase(),v=KY.get(s)??KY_LOW.get(l);
+ if(v!=null)return KY.has(s)||s[0]!==l[0]||!/^[А-ЯЁӨҮҢ][а-яёөүң]/.test(v)?v:lowF(v);
+ return KY_VAL.has(l)?s:null;
+}
+// null means «no translation»: names, addresses and what people typed stay as they are
+function trFind(s){
+ if(!CYR.test(s))return s;
+ if(trMemo.has(s))return trMemo.get(s);
+ trMemo.set(s,null);let r=trWord(s);
+ if(r==null&&MON.some(m=>s.includes(m))){const d=s.replace(D_RE,(_,n,m)=>`${n}-${MONN[MON.indexOf(m)].toLowerCase()}`);if(d!==s)r=/^\d+-[а-я]+$/.test(d)?d:trFind(d)??d}
+ if(r==null)for(const[re,k]of KY_N){const m=s.match(re);if(m){r=`${m[1]} ${k}`;break}}
+ if(r==null&&/^\d{1,2}-[а-я]+$/.test(s))r=s;
+ // the owner's own sentence never half-translates: parts are joined only when each of them is known
+ if(r==null&&s.includes(' · '))r=s.split(' · ').map(x=>trFind(x)??x).join(' · ');
+ if(r==null)for(const[re,f]of KY_R){const m=s.match(re);if(m){r=f(m);if(r!=null)break}}
+ if(r==null&&s.includes(' → '))r=s.split(' → ').map(x=>trFind(x)??x).join(' → ');
+ if(r==null&&s.includes(' + ')){const a=s.split(' + ').map(trFind);if(a.every(x=>x!=null))r=a.join(' + ')}
+ if(r==null&&s.includes(': ')){const i=s.indexOf(': '),a=trFind(s.slice(0,i));if(a!=null)r=a+': '+tr(s.slice(i+2))}
+ if(r==null&&s.includes(', '))r=trList(s.split(', '));
+ trMemo.set(s,r);return r;
+}
+const has=s=>trFind(s)!=null;
+function trList(p){
+ const out=[];let known=0;
+ for(let i=0;i<p.length;){let j=p.length,v=null;for(;j>i;j--){if(i===0&&j===p.length&&p.length>1)continue;v=j-i>1?trWord(p.slice(i,j).join(', ')):trFind(p[i]);if(v!=null)break}
+  if(v!=null){out.push(v);if(CYR.test(v))known++;i=j}else if(/^[А-ЯЁӨҮҢ«\d№]/.test(p[i])){out.push(p[i]);i++}else return null}
+ return known?out.join(', '):null;
+}
+function tr(s){
+ if(LANG!=='ky'||!s||!CYR.test(s))return s;
+ const[,a,k,z]=s.match(/^(\s*)([\s\S]*?)(\s*)$/),r=trFind(k.replace(/\u00a0/g,' '))??trFind(k);
+ if(r==null&&window._miss)window._miss.add(k);
+ return r==null?s:a+r+z;
+}
+// messages to a client are whole sentences, so both languages are written out
+const say=(ru,ky)=>LANG==='ky'?ky:ru;
+const TR_A=['placeholder','aria-label','title','alt'];
+function trDom(root){
+ const text=n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('.lseg'))return;const s=n.data;if(!CYR.test(s))return;
+  // a chat bubble is somebody's words: only the sample conversation has a Kyrgyz version
+  const own=x=>KY_DEMO.get(x.trim())??x,v=p.matches('.msg,mark')?own(s):p.matches('.cr .s')&&!KY_UI.has(s.trim())?s.startsWith('Вы: ')?'Сиз: '+own(s.slice(4)):own(s):tr(s);if(v!==s){n._ru=s;n._ky=v;n.data=v}};
+ if(root.nodeType===3){text(root);return}if(root.nodeType!==1)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n=root;
+ do{if(n.nodeType===3)text(n);else for(const a of TR_A){const s=n.getAttribute(a);if(s&&CYR.test(s)&&!n.closest('.lseg')){const v=tr(s);if(v!==s){(n._at??={})[a]=s;n.setAttribute(a,v)}}}}while(n=w.nextNode());
+}
+function unDom(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n._ru!=null&&n.data===n._ky){n.data=n._ru;n._ru=null}if(n._at){Object.entries(n._at).forEach(([a,v])=>n.setAttribute(a,v));n._at=null}}}
+// runs before the next paint, so Russian text never flashes
+const trMo=new MutationObserver(L=>{L.forEach(m=>m.type==='characterData'?trDom(m.target):m.addedNodes.forEach(trDom));trMo.takeRecords()});
+function setLang(l,init){
+ LANG=l;document.documentElement.lang=l;trMo.disconnect();
+ if(!init){try{localStorage.setItem(LKEY,l)}catch(e){}unDom();render()}
+ if(l==='ky'){trDom(document.body);trMo.observe(document.body,{childList:true,subtree:true,characterData:true})}
+}
+// «Две тысячи» on an invoice, Kyrgyz numerals need no endings
+function wordsKy(n){
+ n=Math.round(n);const u=['','бир','эки','үч','төрт','беш','алты','жети','сегиз','тогуз'],t=['','он','жыйырма','отуз','кырк','элүү','алтымыш','жетимиш','сексен','токсон'];
+ const tri=k=>[k>=200?u[Math.floor(k/100)]:'',k>=100?'жүз':'',t[Math.floor(k%100/10)],u[k%10]].filter(Boolean).join(' '),m=Math.floor(n/1e6),h=Math.floor(n/1e3)%1e3,r=n%1e3;
+ return upF([m?tri(m)+' миллион':'',h?tri(h)+' миң':'',r?tri(r):'',n?'':'нөл'].filter(Boolean).join(' '))+' сом 00 тыйын';
 }
 
 /* ================= boot ================= */
 load();
+guardAll();setLang(LANG,1);
+if(st.ob&&new URLSearchParams(location.search).has('staff')){st.ob.staff=true;st.ob.step='tg'}
 /* ---------- another window of the same browser (the workshop screen) ---------- */
 addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue||st.ob)return;
  let d;try{d=JSON.parse(e.newValue)}catch(x){return}if(d?.v!==9||!d.profile)return;
  const ch=d.orders.find(o=>{const p=ord(o.id);return p&&p.status!==o.status}),nw=d.orders.find(o=>!ord(o.id)&&sGrp(o.status)==='prod');db=d;
  const el=document.activeElement,busy=$('#sheetwrap').classList.contains('open')||$('#dlg').classList.contains('open')||pageDirty()||(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
- if(!busy)render();const o=ch||nw;if(o)toast(`Заказ №${o.no}: ${sName(o.status).toLowerCase()}`);
+ if(!busy||!alive())render();if(st.ob)return;const o=ch||nw,l=o?.log?.at(-1),w=l&&!l.t&&l.by!==st.me&&mate(l.by);if(seen(o))toast(`Заказ №${o.no}: ${sName(o.status).toLowerCase()}${w?' · '+first(w.name):''}`);
 });
 if(WEB){document.body.classList.add('webceh');document.title='UstaPro — цех';if(st.ob)st.ob=null;st.stack=[{p:'shop'}]}
 
